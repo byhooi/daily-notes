@@ -102,5 +102,9 @@ window.data5A = [
     {
         date: "2026-11-27",
         content: "调皮的阳光偷偷地从窗户的缝隙里钻出来，把房间变成了金色的童话世界，它在地板上欢快地跳跃，在桌子上轻盈地奔跑，还爬上我的书本，在字里行间洒下一片片金色的光斑，仿佛在和我玩捉迷藏。"
+    },
+    {
+        date: "2026-11-30",
+        content: "妈妈的爱，是清晨厨房里冒着热气的早餐<span class='highlight-red'>；</span>是雨天校门口倾斜过来的雨伞<span class='highlight-red'>；</span>是深夜里为我掖好被角的手<span class='highlight-red'>；</span>是考试失利时，那句“没关系，下次再来”<span class='highlight-red'>；</span>是出门远行时，行李箱里塞不下的唠叨。"
     }
 ];
