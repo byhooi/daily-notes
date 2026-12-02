@@ -4,12 +4,14 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirS
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { renderPages } from '../../scripts/build-pages.mjs';
+import { loadGrades, renderPages, renderSitemap } from '../../scripts/build-pages.mjs';
 
-test('五个入口均来自模板，主题脚本在 head，资源使用固定路径', () => {
+test('全部入口均来自模板与 grades.json，主题脚本在 head，资源使用固定路径', () => {
+    const grades = loadGrades();
     const pages = renderPages();
-    assert.equal(pages.length, 5);
+    assert.equal(pages.length, grades.length);
     for (const page of pages) {
+        assert.ok(page.html.includes(`data-grade="${page.grade}"`));
         assert.ok(page.html.includes('src="assets/theme.js"'));
         assert.ok(page.html.includes(`src="${page.dataFile}"`));
         assert.ok(page.html.includes('src="assets/common.js"'));
@@ -20,6 +22,11 @@ test('五个入口均来自模板，主题脚本在 head，资源使用固定路
         assert.equal(page.html.match(/assets\/theme\.js/g).length, 1);
         assert.ok(!page.html.includes('{{'));
         assert.match(page.html, /daily\.yangbing\.eu\.org/);
+    }
+
+    const sitemap = renderSitemap();
+    for (const page of grades) {
+        assert.ok(sitemap.includes(`<loc>${page.url}</loc>`));
     }
 });
 

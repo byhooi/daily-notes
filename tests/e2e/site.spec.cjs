@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const grades = require('../../grades.json');
 
 // 搜索框默认收起，用前先展开（按钮 aria-expanded 为 true 时保持不动）
 async function openSearch(page) {
@@ -11,7 +12,7 @@ test.beforeEach(async ({ page }) => {
     await page.route('https://cdn.jsdelivr.net/**', route => route.fulfill({ contentType: 'text/css', body: '' }));
 });
 
-for (const [file, grade] of [['index.html', '5A'], ['3A.html', '3A'], ['3B.html', '3B'], ['4A.html', '4A'], ['4B.html', '4B']]) {
+for (const { file, grade } of grades) {
     test(`${grade} 入口、日期排序和布局`, async ({ page }) => {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -21,6 +22,15 @@ for (const [file, grade] of [['index.html', '5A'], ['3A.html', '3A'], ['3B.html'
         const dates = await page.locator('.card').evaluateAll(cards => cards.map(card => card.dataset.date));
         expect(dates).toEqual([...dates].sort().reverse());
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+        // 工具栏右缘与内容区右缘对齐，不因桌面滚动条偏移；卡片不冗余序列化 data-original-html
+        const layoutCheck = await page.evaluate(() => {
+            const toolsRect = document.querySelector('.top-tools').getBoundingClientRect();
+            const mainRect = document.getElementById('cardView').getBoundingClientRect();
+            const hasOriginalHtmlAttr = document.querySelector('.card').hasAttribute('data-original-html');
+            return { rightDiff: Math.abs(toolsRect.right - mainRect.right), hasOriginalHtmlAttr };
+        });
+        expect(layoutCheck.rightDiff).toBeLessThanOrEqual(1);
+        expect(layoutCheck.hasOriginalHtmlAttr).toBe(false);
         expect(errors).toEqual([]);
         if (grade === '5A') {
             await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -212,6 +222,20 @@ test('搜索文本只含日期，不含序号', async ({ page }) => {
     expect(texts.filter(text => !/^\d{4}年\d{1,2}月\d{1,2}日/.test(text))).toEqual([]);
 });
 
+test('搜索忽略空白：无空格关键词可命中并高亮带空格正文', async ({ page }) => {
+    await page.goto('/index.html');
+    await openSearch(page);
+    const input = page.locator('#searchInput');
+
+    await input.fill('500公斤');
+    await expect(page.locator('.card:visible')).toHaveCount(1);
+    await expect(page.locator('.card:visible .search-highlight').first()).toHaveText('500 公斤');
+
+    await input.fill('lgp智能');
+    await expect(page.locator('.card:visible')).toHaveCount(1);
+    await expect(page.locator('.card:visible .search-highlight').first()).toHaveText('LGP 智能');
+});
+
 test('内容工具使用本地日期，存储异常也能生成内容', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-10-09T00:30:00+08:00'));
     await page.addInitScript(() => {
@@ -223,6 +247,51 @@ test('内容工具使用本地日期，存储异常也能生成内容', async ({
     await page.getByRole('button', { name: '生成内容' }).click();
     await expect(page.locator('#previewArea')).toContainText('2026-10-09');
     await expect(page.locator('#previewArea')).toContainText("<span class='highlight-red'>重点</span>");
+});
+
+test('内容工具引号配对、小数点保留、回车防丢稿与主题按钮定位', async ({ page }) => {
+    await page.goto('/admin.html');
+
+    // 主题按钮应位于右上角，而非掉入左上角文档流
+    const themeBox = await page.locator('.theme-toggle').boundingBox();
+    const viewport = page.viewportSize();
+    expect(themeBox.x).toBeGreaterThan(viewport.width / 2);
+
+    await page.locator('#titleInput').fill('"测试"标题');
+    await page.locator('#contentInput').fill('他说:"今天天气真好。"圆周率约3.14，Chengdu\'s大熊猫真可爱！');
+    // 在标题输入框按 Enter 应触发生成，不刷新页面也不丢失输入
+    await page.locator('#titleInput').press('Enter');
+
+    const preview = await page.locator('#previewArea').textContent();
+    expect(preview).toContain('title: "“测试”标题"');
+    expect(preview).toContain('他说：“今天天气真好。”圆周率约 3.14，Chengdu’s 大熊猫真可爱！');
+    await expect(page.locator('#contentInput')).not.toHaveValue('');
+});
+
+test('专项练习页无外部阻塞请求、移动端不溢出且打印保留多列排版', async ({ page }) => {
+    const errors = [];
+    const externalRequests = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('request', req => {
+        const url = req.url();
+        if (!url.startsWith('http://127.0.0.1:') && !url.startsWith('data:')) {
+            externalRequests.push(url);
+        }
+    });
+
+    await page.goto('/ddd.html');
+    expect(errors).toEqual([]);
+    expect(externalRequests).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    // 打印态保留规则卡三列与答案两栏
+    await page.emulateMedia({ media: 'print' });
+    const printCols = await page.evaluate(() => ({
+        cards: getComputedStyle(document.querySelector('.magic-cards')).gridTemplateColumns.split(' ').length,
+        answers: getComputedStyle(document.querySelector('.answer-items')).gridTemplateColumns.split(' ').length,
+    }));
+    expect(printCols.cards).toBe(3);
+    expect(printCols.answers).toBe(2);
 });
 
 // 其余用例跑在 Asia/Shanghai（正时区），负时区下的日期偏移只能在负时区里复现。

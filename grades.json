@@ -1,0 +1,37 @@
+[
+  {
+    "grade": "5A",
+    "label": "五年级上",
+    "file": "index.html",
+    "dataFile": "data/5Adata.js",
+    "path": "/"
+  },
+  {
+    "grade": "3A",
+    "label": "三年级上",
+    "file": "3A.html",
+    "dataFile": "data/3Adata.js",
+    "path": "/3A.html"
+  },
+  {
+    "grade": "3B",
+    "label": "三年级下",
+    "file": "3B.html",
+    "dataFile": "data/3Bdata.js",
+    "path": "/3B.html"
+  },
+  {
+    "grade": "4A",
+    "label": "四年级上",
+    "file": "4A.html",
+    "dataFile": "data/4Adata.js",
+    "path": "/4A.html"
+  },
+  {
+    "grade": "4B",
+    "label": "四年级下",
+    "file": "4B.html",
+    "dataFile": "data/4Bdata.js",
+    "path": "/4B.html"
+  }
+]

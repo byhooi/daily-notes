@@ -2,21 +2,30 @@
 let currentEntries = [];
 let currentGrade = '5A';
 const loadedData = new Map(); // 缓存已加载并排好序的数据数组
+const cardOriginalHtml = new WeakMap(); // 在内存中保存卡片原始 HTML，避免 DOM attribute 膨胀
+const highlightedCards = new WeakSet(); // 仅记录被搜索高亮改写过的卡片，减少无效 innerHTML 重建
 let printEventListenersAdded = false; // 标记打印事件监听器是否已添加
-
-// 年级配置
-const gradeConfig = {
-    '3A': { dataFile: 'data/3Adata.js', dataVar: 'data3A' },
-    '3B': { dataFile: 'data/3Bdata.js', dataVar: 'data3B' },
-    '4A': { dataFile: 'data/4Adata.js', dataVar: 'data4A' },
-    '4B': { dataFile: 'data/4Bdata.js', dataVar: 'data4B' },
-    '5A': { dataFile: 'data/5Adata.js', dataVar: 'data5A' }
-};
 
 // 按日期降序排序(最新在前),数据加载时只排一次,渲染时直接复用
 function sortEntriesByDateDesc(data) {
     // 'YYYY-MM-DD' 的字典序即时间序,直接比较字符串,避免走 Date 的时区解析
     return data.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+// 解析当前页面对应的年级代码：优先读取模板写入的 <html data-grade="...">，
+// 缺失时回退扫描全局 window.dataXX 数组，新增年级无需同步修改此文件。
+function detectCurrentGrade() {
+    const declared = document.documentElement.dataset.grade;
+    if (declared && Array.isArray(window[`data${declared}`])) {
+        return declared;
+    }
+    for (const key of Object.keys(window)) {
+        const match = key.match(/^data(\d+[AB])$/);
+        if (match && Array.isArray(window[key])) {
+            return match[1];
+        }
+    }
+    return declared || '5A';
 }
 
 // 读取入口页同步预加载的年级数据。
@@ -26,14 +35,10 @@ function loadGradeData(grade) {
         return loadedData.get(grade);
     }
 
-    const config = gradeConfig[grade];
-    if (!config) {
-        throw new Error(`未知年级: ${grade}`);
-    }
-
-    const data = window[config.dataVar];
+    const dataVar = `data${grade}`;
+    const data = window[dataVar];
     if (!Array.isArray(data)) {
-        throw new Error(`数据加载失败: ${config.dataVar} 不存在或不是数组`);
+        throw new Error(`数据加载失败: ${dataVar} 不存在或不是数组`);
     }
 
     sortEntriesByDateDesc(data);
@@ -177,18 +182,18 @@ function createCards(withAnimation = true) {
     cardView.appendChild(fragment);
 
     cardView.querySelectorAll('.card').forEach(card => {
-        if (!card.dataset.originalHtml) {
-            card.dataset.originalHtml = card.innerHTML;
+        if (!cardOriginalHtml.has(card)) {
+            cardOriginalHtml.set(card, card.innerHTML);
             const contentNode = card.querySelector('.prose');
             const titleNode = card.querySelector('.dark-title');
             const searchableText = [
                 getDateText(card),
                 titleNode ? titleNode.textContent : '',
                 contentNode ? contentNode.textContent : ''
-            ].join(' ').toLowerCase();
+            ].map(part => part.replace(/\s+/g, '')).join('\n').toLowerCase();
             // 搜索比较时忽略空白:内容里"500 公斤"按排版规范加了空格,
-            // 用户搜"500公斤"或"500 公斤"都应当命中
-            card.dataset.originalText = searchableText.replace(/\s+/g, ' ');
+            // 用户搜"500公斤"或"500 公斤"都应当命中;字段间保留换行避免跨字段粘连
+            card.dataset.originalText = searchableText;
         }
     });
 }
@@ -220,15 +225,20 @@ function initPrintEventListeners() {
 let currentSearch = '';
 let searchTimeout = null;
 
+function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function highlightCardContent(card, searchTerm) {
     if (!searchTerm) return;
 
     // 与 updateCardVisibility() 的过滤规则保持一致:
-    // 连续空白折成一个空格,内容里的"500 公斤"才能被"500公斤"命中并高亮
-    const lowerSearch = searchTerm.toLowerCase().replace(/\s+/g, ' ');
-    if (!lowerSearch) return;
+    // 忽略空白构造正则(字符间允许 \s*),内容里的"500 公斤"才能被"500公斤"命中并高亮
+    const compactSearch = searchTerm.toLowerCase().replace(/\s+/g, '');
+    if (!compactSearch) return;
 
-    const searchLength = lowerSearch.length;
+    const pattern = Array.from(compactSearch).map(escapeRegExp).join('\\s*');
+    const regex = new RegExp(pattern, 'gi');
     const showText = window.NodeFilter ? NodeFilter.SHOW_TEXT : 4;
     const walker = document.createTreeWalker(card, showText, {
         acceptNode: function(node) {
@@ -251,36 +261,35 @@ function highlightCardContent(card, searchTerm) {
         }
 
         const text = node.textContent;
-        const lowerText = text.toLowerCase();
-
-        if (!lowerText.includes(lowerSearch)) {
+        regex.lastIndex = 0;
+        if (!regex.test(text)) {
             return;
         }
 
+        regex.lastIndex = 0;
         const fragment = document.createDocumentFragment();
-        let remainingText = text;
-        let remainingLower = lowerText;
+        let lastIndex = 0;
+        let match;
 
-        while (true) {
-            const index = remainingLower.indexOf(lowerSearch);
-            if (index === -1) break;
+        while ((match = regex.exec(text)) !== null) {
+            const matchStart = match.index;
+            const matchText = match[0];
+            if (!matchText) break;
 
-            if (index > 0) {
-                fragment.appendChild(document.createTextNode(remainingText.slice(0, index)));
+            if (matchStart > lastIndex) {
+                fragment.appendChild(document.createTextNode(text.slice(lastIndex, matchStart)));
             }
 
-            const matchedText = remainingText.slice(index, index + searchLength);
             const highlightSpan = document.createElement('span');
             highlightSpan.className = 'search-highlight';
-            highlightSpan.textContent = matchedText;
+            highlightSpan.textContent = matchText;
             fragment.appendChild(highlightSpan);
 
-            remainingText = remainingText.slice(index + searchLength);
-            remainingLower = remainingLower.slice(index + searchLength);
+            lastIndex = matchStart + matchText.length;
         }
 
-        if (remainingText) {
-            fragment.appendChild(document.createTextNode(remainingText));
+        if (lastIndex < text.length) {
+            fragment.appendChild(document.createTextNode(text.slice(lastIndex)));
         }
 
         node.parentNode.replaceChild(fragment, node);
@@ -289,20 +298,23 @@ function highlightCardContent(card, searchTerm) {
 
 function updateCardVisibility() {
     let visibleCount = 0;
+    const compactSearch = currentSearch.replace(/\s+/g, '');
 
     document.querySelectorAll('.card').forEach(card => {
-        // 原始数据已在 createCards() 中缓存,无需重复创建临时容器
         const searchTerm = currentSearch;
-        const originalHtml = card.dataset.originalHtml;
+        const originalHtml = cardOriginalHtml.get(card);
 
         if (!searchTerm) {
-            card.innerHTML = originalHtml;
+            if (highlightedCards.has(card) && originalHtml !== undefined) {
+                card.innerHTML = originalHtml;
+                highlightedCards.delete(card);
+            }
             card.style.display = '';
             visibleCount++;
             return;
         }
 
-        const matches = card.dataset.originalText.includes(searchTerm.replace(/\s+/g, ' '));
+        const matches = card.dataset.originalText.includes(compactSearch);
 
         if (!matches) {
             card.style.display = 'none';
@@ -310,8 +322,12 @@ function updateCardVisibility() {
         }
 
         card.style.display = '';
-        card.innerHTML = originalHtml;
+        if (highlightedCards.has(card) && originalHtml !== undefined) {
+            card.innerHTML = originalHtml;
+            highlightedCards.delete(card);
+        }
         highlightCardContent(card, searchTerm);
+        highlightedCards.add(card);
         visibleCount++;
     });
 
@@ -357,14 +373,7 @@ function initPage() {
     }
 
     try {
-        let detectedGrade = '5A';
-        for (const grade in gradeConfig) {
-            if (Array.isArray(window[gradeConfig[grade].dataVar])) {
-                detectedGrade = grade;
-                break;
-            }
-        }
-        currentGrade = detectedGrade;
+        currentGrade = detectCurrentGrade();
 
         currentEntries = loadGradeData(currentGrade);
         createCards(true);

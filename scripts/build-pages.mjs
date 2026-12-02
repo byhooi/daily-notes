@@ -1,5 +1,5 @@
-// 从 templates/page.template.html 生成各年级入口页,
-// 避免手工同步多份几乎相同的 HTML。
+// 从 templates/page.template.html 与 grades.json 生成各年级入口页与 sitemap.xml，
+// 避免手工同步多份几乎相同的 HTML 和站点地图。
 // 用法: npm run build:pages  (生成结果需提交到仓库)
 //
 // 本地资源使用固定路径，仅修改资源内容时无需重新生成入口。
@@ -12,13 +12,15 @@ const SITE_URL = 'https://daily.yangbing.eu.org';
 // Git 在 Windows 检出时可能转换换行符，统一文本以保持跨平台构建一致。
 const readText = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 
-const pages = [
-    { file: 'index.html', title: '每日积累 - 五年级上', dataFile: 'data/5Adata.js', url: `${SITE_URL}/` },
-    { file: '3A.html', title: '每日积累 - 三年级上', dataFile: 'data/3Adata.js', url: `${SITE_URL}/3A.html` },
-    { file: '3B.html', title: '每日积累 - 三年级下', dataFile: 'data/3Bdata.js', url: `${SITE_URL}/3B.html` },
-    { file: '4A.html', title: '每日积累 - 四年级上', dataFile: 'data/4Adata.js', url: `${SITE_URL}/4A.html` },
-    { file: '4B.html', title: '每日积累 - 四年级下', dataFile: 'data/4Bdata.js', url: `${SITE_URL}/4B.html` },
-];
+export function loadGrades(root = projectRoot) {
+    const localConfig = join(root, 'grades.json');
+    const configPath = existsSync(localConfig) ? localConfig : join(projectRoot, 'grades.json');
+    return JSON.parse(readText(configPath)).map(item => ({
+        ...item,
+        title: `每日积累 - ${item.label}`,
+        url: `${SITE_URL}${item.path}`,
+    }));
+}
 
 export function renderPages(root = projectRoot) {
     function requireResource(relPath) {
@@ -31,8 +33,9 @@ export function renderPages(root = projectRoot) {
         requireResource(match[1]);
     }
 
-    return pages.map(page => {
+    return loadGrades(root).map(page => {
         const html = template
+            .replaceAll('{{GRADE}}', page.grade)
             .replaceAll('{{TITLE}}', page.title)
             .replaceAll('{{DATA_FILE}}', requireResource(page.dataFile))
             .replaceAll('{{PAGE_URL}}', page.url);
@@ -42,10 +45,21 @@ export function renderPages(root = projectRoot) {
     });
 }
 
+export function renderSitemap(root = projectRoot) {
+    const urls = loadGrades(root)
+        .map(page => `  <url>\n    <loc>${page.url}</loc>\n  </url>`)
+        .join('\n');
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>`;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     // 全部资源通过验证后再写入，避免缺文件时只更新部分入口。
-    for (const page of renderPages()) {
+    const pages = renderPages();
+    const sitemap = renderSitemap();
+    for (const page of pages) {
         writeFileSync(join(projectRoot, page.file), page.html, 'utf8');
         console.log(`生成 ${page.file} (${page.title})`);
     }
+    writeFileSync(join(projectRoot, 'sitemap.xml'), sitemap, 'utf8');
+    console.log('生成 sitemap.xml');
 }

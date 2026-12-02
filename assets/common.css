@@ -49,7 +49,10 @@ body {
     position: relative;
     background-color: var(--card-background);
     border: 1px solid var(--border-color);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+        background-color 0.3s ease,
+        border-color 0.3s ease;
 }
 
 .card:hover {
@@ -57,14 +60,12 @@ body {
     box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.1), 0 4px 8px -4px rgba(0, 0, 0, 0.06);
 }
 
-/* 右上角工具组：搜索与主题切换并排。
-   搜索在前（贴近内容），主题在后（最外侧）；两者同为 38px 触控区、同一套绿色淡底 hover。
-   此前主题按钮自带 bg-gray-200，与裸露的搜索图标一有底一无底，是两者失衡的主要原因 */
+/* 右上角工具组：位于相对定位的 .container 内，与内容右边缘严丝合缝对齐（不受桌面滚动条宽度影响）。
+   body 有 py-8 (2rem)，top: -1.1rem 与此前距视口顶部 0.9rem 视觉位置一致 */
 .top-tools {
     position: absolute;
-    top: 0.9rem;
-    /* 与内容容器（max-w-4xl = 56rem）右边缘对齐，而不是贴视口边缘 */
-    right: max(1rem, calc((100vw - 56rem) / 2 + 1rem));
+    top: -1.1rem;
+    right: 1rem;
     display: flex;
     align-items: center;
     gap: 10px;
@@ -179,10 +180,6 @@ body {
     user-select: none;
 }
 
-[data-theme="dark"] .date-divider {
-    border-left-color: #4a5568;
-}
-
 /* 深色卡片上使用更柔和清晰的 Slate 色阶 */
 [data-theme="dark"] .date-divider {
     border-left-color: #64748b;
@@ -237,7 +234,8 @@ body {
 /* 悬停卡片或激活时柔和淡入 */
 .card:hover .copy-btn,
 .copy-btn:focus-visible,
-.copy-btn.copied {
+.copy-btn.copied,
+.copy-btn.copy-failed {
     opacity: 0.85;
 }
 
@@ -278,6 +276,20 @@ body {
 [data-theme="dark"] .copy-btn.copied {
     background-color: rgba(104, 211, 145, 0.2) !important;
     border-color: var(--accent-color) !important;
+}
+
+/* 复制失败状态反馈 */
+.copy-btn.copy-failed {
+    opacity: 1 !important;
+    color: #c53030 !important;
+    background-color: rgba(197, 48, 48, 0.12) !important;
+    border-color: #c53030 !important;
+}
+
+[data-theme="dark"] .copy-btn.copy-failed {
+    color: #fc8181 !important;
+    background-color: rgba(252, 129, 129, 0.18) !important;
+    border-color: #fc8181 !important;
 }
 
 .copy-btn svg {
@@ -471,7 +483,8 @@ body {
     .theme-toggle,
     .search-container,
     .copy-btn,
-    .card-meta {
+    .card-meta,
+    .back-to-top {
         display: none !important;
     }
 
@@ -561,71 +574,6 @@ body {
     }
 }
 
-/* 导航栏样式 */
-.navigation-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    margin-bottom: 1.5rem;
-}
-
-.nav-link {
-    display: inline-block;
-    min-width: 5.25rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: 0.5rem;
-    background-color: #f7fafc;
-    color: #4a5568;
-    text-align: center;
-    text-decoration: none;
-    font-weight: 500;
-    font-size: 0.95rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="dark"] .nav-link {
-    background-color: #2d3748;
-    color: #e2e8f0;
-}
-
-.nav-link.active,
-.nav-link[aria-current="page"] {
-    background-color: #48bb78;
-    color: #ffffff;
-}
-
-.nav-link:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.1);
-}
-
-.nav-link:active {
-    transform: translateY(0);
-}
-
-/* 窄屏下按钮均分宽度,5 个按钮换行为 3+2 时铺满整行更整齐 */
-@media (max-width: 480px) {
-    .navigation-bar {
-        gap: 0.375rem;
-    }
-
-    .nav-link {
-        min-width: 0;
-        flex: 1 1 30%;
-        padding: 0.375rem 0.25rem;
-        font-size: 0.875rem;
-        text-align: center;
-    }
-}
-
-@media print {
-    .navigation-bar {
-        display: none !important;
-    }
-}
-
 /* 列表样式优化 */
 .prose ol {
     counter-reset: list-counter;
@@ -703,12 +651,6 @@ body {
     }
 }
 
-/* 打印时隐藏 */
-@media print {
-    .back-to-top {
-        display: none !important;
-    }
-}
 .clear-search-btn {
     position: absolute;
     right: 0.75rem;

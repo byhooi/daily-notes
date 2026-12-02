@@ -12,16 +12,20 @@ function toggleTheme() {
     updateThemeIcon(newTheme);
 }
 
-// 更新主题图标
+// 更新主题图标与无障碍标签
 function updateThemeIcon(theme) {
     const themeToggle = document.querySelector('.theme-toggle');
     if (!themeToggle) return;
+    const label = theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    themeToggle.setAttribute('aria-label', label);
+    themeToggle.setAttribute('title', label);
     themeToggle.innerHTML = ''; // 清空现有图标
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '20');
     svg.setAttribute('height', '20');
     svg.setAttribute('viewBox', '0 0 512 512');
     svg.setAttribute('fill', 'currentColor');
+    svg.setAttribute('aria-hidden', 'true');
     const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     if (theme === 'dark') {
         svg.classList.add('text-blue-300');

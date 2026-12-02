@@ -68,16 +68,18 @@ npm run check:generated # 只读检查生成 CSS、入口 HTML 与源码是否�
 
 ```
 daily-notes/
+├── grades.json             # 年级单一配置文件（驱动入口页、sitemap 与测试）
 ├── templates/
-│   └── page.template.html # 五个入口页的唯一模板
+│   └── page.template.html  # 各年级入口页的唯一模板
 ├── scripts/
-│   └── build-pages.mjs    # 入口页生成脚本（npm run build:pages）
+│   ├── build-pages.mjs     # 入口页与 sitemap 生成脚本（npm run build:pages）
+│   └── check-generated.mjs # 生成文件一致性检查（npm run check:generated）
 ├── index.html              # 主入口（默认五年级上）——模板生成，勿直接编辑
 ├── 3A.html / 3B.html / 4A.html / 4B.html # 各年级独立入口——模板生成，勿直接编辑
-├── admin.html             # 内容管理工具
-├── ddd.html               # 独立的“的、地、得”专项学习与 A4 打印练习页（自包含）
-├── 404.html               # GitHub Pages 自定义 404 页面
-├── sitemap.xml / robots.txt # SEO 站点地图与爬虫规则
+├── admin.html              # 内容管理工具
+├── ddd.html                # 独立的“的、地、得”专项学习与 A4 打印练习页（自包含）
+├── 404.html                # GitHub Pages 自定义 404 页面
+├── sitemap.xml / robots.txt # SEO 站点地图（build:pages 生成）与爬虫规则
 ├── assets/
 │   ├── common.js          # 核心 JavaScript
 │   ├── common.css         # 样式和主题定义
@@ -195,7 +197,7 @@ window.data4A = [
 - **打印隐藏**：`@media print` 中隐藏，不占版面
 
 ### 卡片序号与日期
-- **格式**：每张卡片顶部为 `16 │ 2026年10月23日`——序号（13px 精致微胶囊徽章、森绿微底、等宽数字）+ 1.5px 居中圆润细竖线 + 日期（18px、深绿）
+- **格式**：每张卡片顶部为 `16 │ 2026年10月23日`——序号（12px 实心圆形徽章、深绿底白字，深色模式反转为浅绿底深字、等宽数字）+ 1.5px 居中圆润细竖线 + 日期（18px、深绿）
 - **为什么不用 `16.`**：半角句点在中文语境里读作句号，序号又和日期同字号同粗细，日期行看着像一句被截断的话
 - **任何宽度都保留序号**：≤480px 不再隐藏；序号是最省地方的规模信息，不需要页头再补一行总篇数
 - **序号不参与搜索与复制**：`getDateText()` 取日期文本时剔除 `.date-no`，避免序号与年份粘成 `162026年`；序号带 `aria-hidden` 与 `user-select: none`，读屏和选区都跳过它
@@ -236,7 +238,7 @@ window.data4A = [
 
 自定义域名在 `Settings -> Pages` 中设置为 `daily.yangbing.eu.org`。根目录 `CNAME` 保持该域名；分支发布时应将它放在发布来源根目录，自定义 GitHub Actions 工作流发布时 GitHub 不使用此文件，域名以仓库设置为准。参见 [GitHub 自定义域名文档](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)。
 
-页面规范链接（canonical）、分享元数据和站点地图统一使用 `daily.yangbing.eu.org`。`_redirects` 是旧 Cloudflare Pages 的年级路径跳转记录，不应作为 GitHub Pages 的有效重定向配置，不能据此认为旧路径仍会自动跳转。
+页面规范链接（canonical）、分享元数据和站点地图统一使用 `daily.yangbing.eu.org`。
 
 部署后检查：
 
@@ -294,10 +296,9 @@ npm run test:e2e
 - [ ] HTML 渲染：有序列表渲染正确
 
 ### 用户体验测试
-- [ ] 加载状态：年级切换时显示加载提示
 - [ ] 平滑动画：卡片显示动画流畅
-- [ ] 键盘导航：支持 Tab 和回车键
-- [ ] 无障碍访问：ARIA 标签正确
+- [ ] 键盘导航：支持 `/`、`Ctrl+K`、`Esc` 与 Tab 导航
+- [ ] 无障碍访问：ARIA 标签与地标正确
 
 ## 浏览器支持
 

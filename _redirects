@@ -1,9 +1,0 @@
-# 旧 Cloudflare Pages 重定向规则，仅作历史记录；当前 GitHub Pages 部署不使用此配置。
-/31.html /3A.html 301
-/32.html /3B.html 301
-/41.html /4A.html 301
-/42.html /4B.html 301
-/31 /3A.html 301
-/32 /3B.html 301
-/41 /4A.html 301
-/42 /4B.html 301

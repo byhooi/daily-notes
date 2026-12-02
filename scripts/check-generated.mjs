@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { renderPages } from './build-pages.mjs';
+import { renderPages, renderSitemap } from './build-pages.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const temp = mkdtempSync(join(tmpdir(), 'daily-notes-css-'));
@@ -19,8 +19,11 @@ try {
     for (const page of renderPages(root)) {
         if (normalize(readFileSync(join(root, page.file), 'utf8')) !== normalize(page.html)) stale.push(page.file);
     }
+    if (normalize(readFileSync(join(root, 'sitemap.xml'), 'utf8')) !== normalize(renderSitemap(root))) {
+        stale.push('sitemap.xml');
+    }
     if (stale.length) throw new Error(`生成文件未同步: ${stale.join(', ')}。请运行 npm run build 并提交生成文件。`);
-    console.log('生成 CSS 与源码、入口 HTML 与模板一致，检查未改动仓库文件。');
+    console.log('生成 CSS 与源码、入口 HTML/sitemap 与模板一致，检查未改动仓库文件。');
 } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
