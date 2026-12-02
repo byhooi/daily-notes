@@ -106,5 +106,9 @@ window.data5A = [
     {
         date: "2026-11-30",
         content: "妈妈的爱，是清晨厨房里冒着热气的早餐<span class='highlight-red'>；</span>是雨天校门口倾斜过来的雨伞<span class='highlight-red'>；</span>是深夜里为我掖好被角的手<span class='highlight-red'>；</span>是考试失利时，那句“没关系，下次再来”<span class='highlight-red'>；</span>是出门远行时，行李箱里塞不下的唠叨。"
+    },
+    {
+        date: "2026-12-01",
+        content: "听着那些误会我的话，鼻尖一下子发酸，眼眶悄悄发热，心里堵得难受。我想开口解释，话到嘴边又咽了下去，只好紧紧地攥着拳头，低下头，眼泪止不住地掉下来。明明我没有做错，却不被理解，难过裹住了我，心里又酸又闷，说不出的苦涩。"
     }
 ];
