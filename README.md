@@ -94,6 +94,7 @@ daily-notes/
 │   ├── 4Bdata.js          # 四年级下学期数据
 │   └── 5Adata.js          # 五年级上学期数据
 ├── CNAME                  # GitHub Pages 自定义域名：daily.yangbing.eu.org
+├── d7f3327c63912e615b0558270fb1405f.txt # 微信内链域名认证文件（必须保留在根目录）
 └── README.md              # 项目说明文档
 ```
 
