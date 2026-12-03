@@ -111,9 +111,10 @@ body {
     color: var(--date-color);
 }
 
+.tool-btn svg,
 .theme-toggle svg {
-    width: 18px;
-    height: 18px;
+    width: 19px;
+    height: 19px;
 }
 
 [data-theme="dark"] .tool-btn:hover,
@@ -574,27 +575,35 @@ body {
     }
 }
 
-/* 列表样式优化 */
+/* 列表样式优化：悬挂缩进，多行折行与正文首字垂直对齐，不再落回编号下方 */
 .prose ol {
     counter-reset: list-counter;
+    list-style: none;
+    padding-left: 1.65em;
+    margin: 0;
 }
 
 .prose ol li {
+    position: relative;
     counter-increment: list-counter;
     text-align: justify;
     line-height: 1.7;
     margin-bottom: 0.5rem;
 }
 
-.prose ol.list-inside li {
-    padding-left: 0;
-    text-indent: 0;
+.prose ol li:last-child {
+    margin-bottom: 0;
 }
 
-.prose ol.list-decimal.list-inside li::marker {
-    content: counter(list-counter) ". ";
+.prose ol li::before {
+    content: counter(list-counter) ".";
+    position: absolute;
+    left: -1.65em;
+    width: 1.35em;
+    text-align: right;
     font-weight: 500;
     color: var(--text-color);
+    font-variant-numeric: tabular-nums;
 }
 
 /* 确保列表项内容对齐 */

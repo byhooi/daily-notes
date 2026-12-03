@@ -12,7 +12,7 @@ function toggleTheme() {
     updateThemeIcon(newTheme);
 }
 
-// 更新主题图标与无障碍标签
+// 更新主题图标与无障碍标签（与搜索图标统一为 19px / 1.85px 线性风格）
 function updateThemeIcon(theme) {
     const themeToggle = document.querySelector('.theme-toggle');
     if (!themeToggle) return;
@@ -20,21 +20,49 @@ function updateThemeIcon(theme) {
     themeToggle.setAttribute('aria-label', label);
     themeToggle.setAttribute('title', label);
     themeToggle.innerHTML = ''; // 清空现有图标
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('width', '20');
-    svg.setAttribute('height', '20');
-    svg.setAttribute('viewBox', '0 0 512 512');
-    svg.setAttribute('fill', 'currentColor');
+
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('width', '19');
+    svg.setAttribute('height', '19');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', 'currentColor');
+    svg.setAttribute('stroke-width', '1.85');
+    svg.setAttribute('stroke-linecap', 'round');
+    svg.setAttribute('stroke-linejoin', 'round');
     svg.setAttribute('aria-hidden', 'true');
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+
     if (theme === 'dark') {
-        svg.classList.add('text-blue-300');
-        path.setAttribute('d', 'M283.211 512c78.962 0 151.079-35.925 198.857-94.792 7.068-8.708-.639-21.43-11.562-19.35-124.203 23.654-238.262-71.576-238.262-196.954 0-72.222 38.662-138.635 101.498-174.394 9.686-5.512 7.25-20.197-3.756-22.23A258.156 258.156 0 0 0 283.211 0c-141.309 0-256 114.511-256 256 0 141.309 114.511 256 256 256z');
+        const path = document.createElementNS(svgNS, 'path');
+        path.setAttribute('d', 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z');
+        svg.appendChild(path);
     } else {
-        svg.classList.add('text-yellow-500');
-        path.setAttribute('d', 'M256 160c-52.9 0-96 43.1-96 96s43.1 96 96 96 96-43.1 96-96-43.1-96-96-96zm246.4 80.5l-94.7-47.3 33.5-100.4c4.5-13.6-8.4-26.5-21.9-21.9l-100.4 33.5-47.4-94.8c-6.4-12.8-24.6-12.8-31 0l-47.3 94.7L92.7 70.8c-13.6-4.5-26.5 8.4-21.9 21.9l33.5 100.4-94.7 47.4c-12.8 6.4-12.8 24.6 0 31l94.7 47.3-33.5 100.5c-4.5 13.6 8.4 26.5 21.9 21.9l100.4-33.5 47.3 94.7c6.4 12.8 24.6 12.8 31 0l47.3-94.7 100.4 33.5c13.6 4.5 26.5-8.4 21.9-21.9l-33.5-100.4 94.7-47.3c12.8-6.4 12.8-24.6 0-31z');
+        const circle = document.createElementNS(svgNS, 'circle');
+        circle.setAttribute('cx', '12');
+        circle.setAttribute('cy', '12');
+        circle.setAttribute('r', '4.2');
+        svg.appendChild(circle);
+
+        const rays = [
+            ['12', '2.5', '12', '4.5'],
+            ['12', '19.5', '12', '21.5'],
+            ['4.93', '4.93', '6.34', '6.34'],
+            ['17.66', '17.66', '19.07', '19.07'],
+            ['2.5', '12', '4.5', '12'],
+            ['19.5', '12', '21.5', '12'],
+            ['4.93', '19.07', '6.34', '17.66'],
+            ['17.66', '6.34', '19.07', '4.93']
+        ];
+        rays.forEach(([x1, y1, x2, y2]) => {
+            const line = document.createElementNS(svgNS, 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            svg.appendChild(line);
+        });
     }
-    svg.appendChild(path);
     themeToggle.appendChild(svg);
 }
 
