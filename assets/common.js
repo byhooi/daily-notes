@@ -173,6 +173,7 @@ function createCards(withAnimation = true) {
             metaDiv.className = 'card-meta';
             metaDiv.textContent = `${wordCount} 字`;
             cardInner.appendChild(metaDiv);
+            card.classList.add('card-has-meta');
         }
 
         card.appendChild(cardInner);
