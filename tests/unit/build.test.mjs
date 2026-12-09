@@ -21,7 +21,7 @@ test('全部入口均来自模板与 grades.json，主题脚本在 head，资源
         assert.ok(page.html.indexOf('assets/theme.js') < page.html.indexOf('</head>'));
         assert.equal(page.html.match(/assets\/theme\.js/g).length, 1);
         assert.ok(!page.html.includes('{{'));
-        assert.match(page.html, /daily\.yangbing\.eu\.org/);
+        assert.match(page.html, /jl\.468024\.xyz/);
     }
 
     const sitemap = renderSitemap();

@@ -1,12 +1,12 @@
 # 每日积累
 
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38bdf8?style=flat-square)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Deploy-222222?style=flat-square)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deploy-F38020?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 一个面向小学生的中文语言学习网站，提供每日语言学习内容展示。
 
-🔗 **在线访问**: [daily.yangbing.eu.org](https://daily.yangbing.eu.org)
+🔗 **在线访问**: [jl.468024.xyz](https://jl.468024.xyz)
 
 ## 项目简介
 
@@ -33,7 +33,7 @@
 | 样式 | Tailwind CSS 3.4 | 实用优先的 CSS 框架 |
 | 交互 | 原生 JavaScript | ES6+，无框架依赖 |
 | 字体 | LXGW WenKai (霞鹜文楷) | 非阻塞异步加载 |
-| 部署 | GitHub Pages | 自定义域名 daily.yangbing.eu.org |
+| 部署 | Cloudflare Pages | 自定义域名 jl.468024.xyz |
 
 ### 开发环境要求
 
@@ -78,7 +78,7 @@ daily-notes/
 ├── 3A.html / 3B.html / 4A.html / 4B.html # 各年级独立入口——模板生成，勿直接编辑
 ├── admin.html              # 内容管理工具
 ├── ddd.html                # 独立的“的、地、得”专项学习与 A4 打印练习页（自包含）
-├── 404.html                # GitHub Pages 自定义 404 页面
+├── 404.html                # 自定义 404 页面
 ├── sitemap.xml / robots.txt # SEO 站点地图（build:pages 生成）与爬虫规则
 ├── assets/
 │   ├── common.js          # 核心 JavaScript
@@ -93,7 +93,6 @@ daily-notes/
 │   ├── 4Adata.js          # 四年级上学期数据
 │   ├── 4Bdata.js          # 四年级下学期数据
 │   └── 5Adata.js          # 五年级上学期数据
-├── CNAME                  # GitHub Pages 自定义域名：daily.yangbing.eu.org
 ├── d7f3327c63912e615b0558270fb1405f.txt # 微信内链域名认证文件（必须保留在根目录）
 └── README.md              # 项目说明文档
 ```
@@ -229,26 +228,22 @@ window.data4A = [
 
 ## 部署说明
 
-项目现已改回 **GitHub Pages** 部署，站点域名为 **`daily.yangbing.eu.org`**，不再维护 Cloudflare Pages 和双域名部署约定。
+项目通过 **Cloudflare Pages**（项目名 `daily-notes`）部署，绑定 GitHub 仓库 `main` 分支自动发布，站点域名为 **`jl.468024.xyz`**（已停用 GitHub Pages 与旧域名）。
 
-仅修改学习数据的文字、日期或标题且不改变样式类名时，直接提交数据文件即可，无需运行数据校验或重新生成入口 HTML。修改模板、Tailwind 配置或扫描内容中的样式类名时，发布前运行 `npm run build` 和 `npm run check:generated`，提交有变化的生成文件。`assets/tailwind.min.css` 与生成的入口 HTML 继续纳入版本控制，供 GitHub Pages 直接从分支发布；不要重新加入 `.gitignore`。
+仅修改学习数据的文字、日期或标题且不改变样式类名时，直接提交并推送数据文件即可自动部署，无需运行数据校验或重新生成入口 HTML。修改模板、Tailwind 配置或扫描内容中的样式类名时，发布前运行 `npm run build` 和 `npm run check:generated`，提交有变化的生成文件。`assets/tailwind.min.css` 与生成的入口 HTML 继续纳入版本控制，供 Cloudflare Pages 直接从根目录发布；不要重新加入 `.gitignore`。
 
 本地脚本、样式和数据均使用固定 URL，不再附加内容哈希。更新是否立即可见取决于正常的 HTTP 缓存策略；若部署完成后仍看到旧内容，可尝试强制刷新。
 
-当前仓库没有部署工作流，实际发布来源以 GitHub 仓库 `Settings -> Pages` 的配置为准，不要假定 `git push origin main` 会自动执行 npm 构建。
-
-自定义域名在 `Settings -> Pages` 中设置为 `daily.yangbing.eu.org`。根目录 `CNAME` 保持该域名；分支发布时应将它放在发布来源根目录，自定义 GitHub Actions 工作流发布时 GitHub 不使用此文件，域名以仓库设置为准。参见 [GitHub 自定义域名文档](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)。
-
-页面规范链接（canonical）、分享元数据和站点地图统一使用 `daily.yangbing.eu.org`。
+页面规范链接（canonical）、分享元数据和站点地图统一使用 `jl.468024.xyz`。
 
 部署后检查：
 
-- GitHub Pages 最近一次部署成功
-- `https://daily.yangbing.eu.org` 可正常访问，HTTPS 证书有效
+- Cloudflare Pages 最近一次部署成功
+- `https://jl.468024.xyz` 可正常访问，HTTPS 证书有效
 - 各年级入口及 `assets/tailwind.min.css` 均可正常加载
 - 浏览器访问页面资源时无 404 或 CSP 报错
 
-访问：[daily.yangbing.eu.org](https://daily.yangbing.eu.org)
+访问：[jl.468024.xyz](https://jl.468024.xyz)
 
 ## 安全措施
 
