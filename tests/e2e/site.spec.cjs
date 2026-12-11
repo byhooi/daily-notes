@@ -39,6 +39,49 @@ for (const { file, grade } of grades) {
     });
 }
 
+for (const { file, grade } of grades) {
+    test(`${grade} 彩色打印使用紧凑单栏并保护卡片和段落分页`, async ({ page }, testInfo) => {
+        await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
+        await page.goto(`/${file}`);
+        await expect(page.locator('.card').first()).toBeVisible();
+        await page.evaluate(() => dispatchEvent(new Event('beforeprint')));
+        await page.emulateMedia({ media: 'print' });
+
+        await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+        await expect(page.locator('body')).toHaveCSS('padding-top', '0px');
+        await expect(page.locator('#cardView')).toHaveCSS('display', 'block');
+        await expect(page.locator('.card > .relative').first()).toHaveCSS('display', 'block');
+        await expect(page.locator('.prose').first()).toHaveCSS('font-size', '16px');
+        await expect(page.locator('.date-label').first()).toHaveCSS('color', 'rgb(39, 103, 73)');
+        await expect(page.locator('.date-no').first()).toHaveCSS('color', 'rgb(39, 103, 73)');
+        const hasHighlights = await page.locator('.highlight-red').count() > 0;
+        if (hasHighlights) {
+            await expect(page.locator('.highlight-red').first()).toHaveCSS('color', 'rgb(197, 48, 48)');
+            await expect(page.locator('.highlight-red').first()).toHaveCSS('font-weight', '700');
+        }
+        await expect(page.locator('.card').first()).toHaveCSS('print-color-adjust', 'exact');
+        const splitAllowed = await page.locator('.card, .card p, .card li').evaluateAll(nodes => nodes
+            .filter(node => getComputedStyle(node).breakInside !== 'avoid'
+                || getComputedStyle(node).pageBreakInside !== 'avoid')
+            .map(node => ({ tag: node.tagName, date: node.closest('.card').dataset.date })));
+        expect(splitAllowed).toEqual([]);
+
+        // 保存真实 A4 分页结果，不能用一张长截图代替 PDF 分页预览。
+        if (testInfo.project.name === '桌面') {
+            const path = testInfo.outputPath(`${grade}-print.pdf`);
+            await page.pdf({ path, preferCSSPageSize: true, printBackground: false, displayHeaderFooter: false });
+            await testInfo.attach(`${grade} A4 打印`, { path, contentType: 'application/pdf' });
+        }
+
+        await page.emulateMedia({ media: 'screen' });
+        await page.evaluate(() => dispatchEvent(new Event('afterprint')));
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        if (hasHighlights) {
+            await expect(page.locator('.highlight-red').first()).toHaveCSS('color', 'rgb(252, 129, 129)');
+        }
+    });
+}
+
 test('主题存储被禁止时正文和交互仍正常', async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -122,6 +165,12 @@ test('打印按旧到新排序，结束后保留搜索和高亮', async ({ page 
     expect(printing).toEqual([...before].reverse());
     await expect(page.locator('.search-container')).toBeHidden();
     await expect(page.locator('.copy-btn').first()).toBeHidden();
+    await expect(page.locator('.search-highlight').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(page.locator('.search-highlight').first()).toHaveCSS('text-decoration-line', 'underline');
+    const unreadableHighlights = await page.locator('.search-highlight').evaluateAll(nodes => nodes
+        .filter(node => getComputedStyle(node).color !== getComputedStyle(node.parentElement).color)
+        .map(node => node.textContent));
+    expect(unreadableHighlights).toEqual([]);
     await page.screenshot({ path: test.info().outputPath('print.png') });
     await page.emulateMedia({ media: 'screen' });
     await page.evaluate(() => dispatchEvent(new Event('afterprint')));

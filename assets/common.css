@@ -193,7 +193,7 @@ body {
 
 /* 有底部字数统计时适当收紧屏幕端的下内边距,
    避免 margin-top(12px) + 行高 + p-6(24px) 叠出过大空白;
-   打印端(.card-meta 隐藏)仍保留原 p-6 下内边距 */
+   打印端(.card-meta 隐藏)使用独立的毫米内边距 */
 @media screen {
     .card.card-has-meta {
         padding-bottom: 0.875rem;
@@ -467,28 +467,124 @@ body {
     color: #1a202c;
 }
 
-/* 打印样式优化 */
+/* 打印使用 A4 单栏文档流，避免屏幕端 grid/flex 干扰分页 */
+@page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+}
+
 @media print {
-
-    /* 重置根样式变量，确保打印使用浅色主题 */
+    /* 深色主题下也使用同一套浅色彩印配色，不强制转成黑白 */
     :root {
-        --primary-color: #000000 !important;
-        --secondary-color: #333333 !important;
+        --primary-color: #2d3748 !important;
+        --secondary-color: #5f6b7a !important;
         --accent-color: #48bb78 !important;
-        --date-color: #000000 !important;
+        --date-color: #276749 !important;
         --background-color: #ffffff !important;
-        --text-color: #000000 !important;
+        --text-color: #242f3d !important;
         --card-background: #ffffff !important;
-        --border-color: #cccccc !important;
+        --border-color: #d5e2da !important;
+        color-scheme: light;
     }
 
-    /* 重置页面背景和文字颜色 */
+    *,
+    *::before,
+    *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        animation: none !important;
+        transition: none !important;
+    }
+
     body {
-        background: white !important;
-        color: black !important;
+        background: #ffffff !important;
+        color: var(--text-color) !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: auto !important;
     }
 
-    /* 隐藏不需要打印的元素 */
+    .container {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    /* 书卷刊头：左标右韵，渐变青绿底线并附带年级标签 */
+    header {
+        position: relative;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 4mm;
+        margin: 0 0 4.5mm !important;
+        padding-bottom: 2.8mm;
+        border-bottom: none;
+        text-align: left;
+        break-inside: avoid;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    header::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 1.5px;
+        background: linear-gradient(90deg, #276749 0%, #48bb78 42%, #dce7e0 100%);
+    }
+
+    header h1 {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 !important;
+        font-size: 18pt !important;
+        line-height: 1.25 !important;
+        color: #1f3329 !important;
+        letter-spacing: 0.04em;
+    }
+
+    header h1::before {
+        content: "";
+        display: inline-block;
+        width: 1.2mm;
+        height: 5mm;
+        margin-right: 2.4mm;
+        border-radius: 1mm;
+        background-color: var(--date-color);
+    }
+
+    header h1::after {
+        display: inline-block;
+        margin-left: 2.8mm;
+        padding: 0.4mm 2.3mm;
+        font-size: 8.5pt;
+        font-weight: 600;
+        line-height: 1.35;
+        letter-spacing: 0.04em;
+        color: var(--date-color);
+        background-color: #edf7f1;
+        border: 1px solid #b5dcc6;
+        border-radius: 999px;
+    }
+
+    html[data-grade="3A"] header h1::after { content: "三年级上"; }
+    html[data-grade="3B"] header h1::after { content: "三年级下"; }
+    html[data-grade="4A"] header h1::after { content: "四年级上"; }
+    html[data-grade="4B"] header h1::after { content: "四年级下"; }
+    html[data-grade="5A"] header h1::after { content: "五年级上"; }
+
+    header p {
+        margin: 0 !important;
+        color: var(--secondary-color) !important;
+        font-size: 9.5pt !important;
+        line-height: 1.4 !important;
+        letter-spacing: 0.06em;
+    }
+
     .top-tools,
     .theme-toggle,
     .search-container,
@@ -498,88 +594,160 @@ body {
         display: none !important;
     }
 
-    /* 打印时把序号落成空心圈 + 纯黑数字,竖线用中性灰,不受屏幕端填充色与背景图形开关影响 */
-    .date-no {
-        background-color: transparent !important;
-        color: #000000 !important;
-        border: 1px solid #999999 !important;
-        min-width: 1.6rem !important;
-        height: 1.6rem !important;
-        padding: 0 0.45rem !important;
+    #cardView {
+        display: block !important;
     }
 
-    .date-divider {
-        border-left: 1px solid #999999 !important;
-    }
-
-    /* 移除卡片动画和特效 */
+    /* 整条积累优先同页：统一圆角细框 + 内嵌淡绿眉条，避免不同色边框在圆角处斜切出毛刺 */
     .card {
-        transform: none !important;
-        box-shadow: none !important;
         break-inside: avoid;
         page-break-inside: avoid;
-        border: 1px solid #ddd !important;
-        background: white !important;
-        color: black !important;
-        margin-bottom: 20px !important;
+        border: 1px solid var(--border-color) !important;
+        border-radius: 2.5mm !important;
+        background: #ffffff !important;
+        color: var(--text-color) !important;
+        margin: 0 0 3.2mm !important;
+        padding: 2.8mm 3.8mm 3.4mm !important;
+        transform: none !important;
+        box-shadow: none !important;
         opacity: 1 !important;
         position: static !important;
     }
 
-    /* 确保内容可见性 */
-    .card * {
-        opacity: 1 !important;
-        visibility: visible !important;
-        color: black !important;
+    #cardView > .card:last-child {
+        margin-bottom: 0 !important;
     }
 
-    /* ##标红## 的重点词:黑白打印机也能看出,改为黑色加粗 */
+    .card > .relative {
+        display: block !important;
+        height: auto !important;
+    }
+
+    .card .prose {
+        flex-grow: 0 !important;
+        color: var(--text-color) !important;
+        font-size: 12pt !important;
+        line-height: 1.7 !important;
+        letter-spacing: 0.015em;
+        orphans: 3;
+        widows: 3;
+    }
+
+    .card .prose ol {
+        padding-left: 1.55em;
+    }
+
+    .card .prose li {
+        line-height: inherit;
+        margin-bottom: 1.4mm;
+    }
+
+    .card .prose li:last-child {
+        margin-bottom: 0;
+    }
+
+    .card .prose ol li::before {
+        left: -1.55em;
+        width: 1.25em;
+        color: var(--date-color) !important;
+        font-weight: 700 !important;
+    }
+
+    /* 标题和日期不与后面的正文分离 */
+    .card .mb-3 {
+        margin-bottom: 2.2mm !important;
+        padding: 1.1mm 2.4mm !important;
+        border-radius: 1.5mm;
+        background-color: #f3f9f5 !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    .card .date-label {
+        color: var(--date-color) !important;
+        font-size: 10pt !important;
+        font-weight: 600 !important;
+        line-height: 1.4 !important;
+        letter-spacing: 0.02em;
+    }
+
+    .card .date-no {
+        background-color: #e2f2e8 !important;
+        color: var(--date-color) !important;
+        border: 1px solid #9ccab0 !important;
+        min-width: 5.2mm !important;
+        height: 5.2mm !important;
+        padding: 0 1.2mm !important;
+        font-size: 8pt !important;
+        font-weight: 700 !important;
+    }
+
+    .date-divider {
+        border-left: 1px solid #b5ccbe !important;
+        margin: 0 2.2mm;
+    }
+
+    .card .dark-title {
+        color: #1f3329 !important;
+        font-size: 11.5pt !important;
+        line-height: 1.45 !important;
+        padding-left: 2.2mm;
+        border-left: 2.5px solid #2f855a;
+        margin-bottom: 1.8mm !important;
+        break-after: avoid;
+        page-break-after: avoid;
+    }
+
+    /* 重点保留朱砂红与柔底标注，同时加粗，主动选择黑白打印也能辨认 */
     .card .highlight-red {
+        color: #c53030 !important;
+        background-color: #fff5f5 !important;
+        padding: 0 0.14em;
+        border-radius: 0.6mm;
         font-weight: 700;
     }
 
-    /* 搜索命中:打印时 --date-color 被强制成 #000,深绿底会变成黑底,
-       而 .card * 又把文字刷成黑色,结果是黑底黑字。
-       改用下划线标记,不依赖背景色(浏览器默认也不打印背景图形) */
+    /* 搜索命中用下划线，不盖住原本的红色重点，也不产生深底黑字 */
     .card .search-highlight {
         background: transparent !important;
-        color: #000000 !important;
+        color: inherit !important;
         text-decoration: underline !important;
+        text-decoration-color: var(--date-color) !important;
         text-underline-offset: 0.15em;
+        padding: 0;
     }
 
-    /* 移除动画效果 */
+    .card *,
     .fade-in {
         opacity: 1 !important;
-        animation: none !important;
+        visibility: visible !important;
+    }
+
+    .fade-in {
         transform: none !important;
     }
 
-    /* 确保图片和文本正确显示 */
-    img {
-        max-width: 100% !important;
-        page-break-inside: avoid;
-    }
-
+    /* 段落和列表项再单独防拆分；内容本身超过一张纸时浏览器仍有物理限制 */
     p,
+    li,
+    img,
     h1,
     h2,
     h3,
     h4,
     h5,
     h6 {
-        color: black !important;
+        break-inside: avoid;
         page-break-inside: avoid;
     }
 
-    /* 优化字体显示 */
-    .prose {
-        color: black !important;
+    img {
+        max-width: 100% !important;
+        height: auto !important;
     }
 
-    /* 确保链接文本可读 */
     a {
-        color: black !important;
+        color: inherit !important;
         text-decoration: underline !important;
     }
 }
