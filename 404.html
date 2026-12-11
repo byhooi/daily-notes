@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
+        content="default-src 'self'; script-src 'self' 'sha256-x1xj8hdMQ3X85kso7uOcsAIW+QX3OygioUONZO1uhYU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
     <title>页面不存在 - 每日积累</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="/assets/logo/apple-touch-icon.png">
     <link rel="stylesheet" href="/assets/common.css">
 
-    <script src="/assets/theme.js" charset="utf-8"></script>
+    <script>(function(){var t;try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')t=s;}catch(e){}if(!t)try{if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}t=t||'light';var r=document.documentElement;r.setAttribute('data-theme',t);if(t==='dark')r.classList.add('dark');else r.classList.remove('dark');})();</script>
 
     <style>
         html {

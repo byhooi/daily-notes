@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https:;">
+        content="default-src 'self'; script-src 'self' 'sha256-x1xj8hdMQ3X85kso7uOcsAIW+QX3OygioUONZO1uhYU='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https:;">
     <title>{{TITLE}}</title>
     <meta name="description" content="文学之美，点滴汇聚。每日积累 - 语文学习好帮手。">
     <link rel="canonical" href="{{PAGE_URL}}">
@@ -17,8 +17,8 @@
     <meta property="og:url" content="{{PAGE_URL}}">
     <meta property="og:site_name" content="每日积累">
     <meta property="og:locale" content="zh_CN">
-    <meta property="og:image" content="https://jl.468024.xyz/assets/logo/og-800.jpg">
-    <meta property="og:image:secure_url" content="https://jl.468024.xyz/assets/logo/og-800.jpg">
+    <meta property="og:image" content="https://daily.468024.xyz/assets/logo/og-800.jpg">
+    <meta property="og:image:secure_url" content="https://daily.468024.xyz/assets/logo/og-800.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="800">
@@ -28,7 +28,7 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{{TITLE}}">
     <meta name="twitter:description" content="文学之美，点滴汇聚">
-    <meta name="twitter:image" content="https://jl.468024.xyz/assets/logo/og-800.jpg">
+    <meta name="twitter:image" content="https://daily.468024.xyz/assets/logo/og-800.jpg">
     <meta name="twitter:image:alt" content="每日积累 - 文学之美，点滴汇聚">
 
     <!-- 网站图标 -->
@@ -37,7 +37,8 @@
     <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
     <link rel="manifest" href="assets/logo/site.webmanifest">
 
-    <script src="assets/theme.js" charset="utf-8"></script>
+    <!-- 首屏内联防闪白（与上方 CSP sha256 精确匹配，不阻塞 CSS；交互逻辑延后至 body 末尾） -->
+    <script>(function(){var t;try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')t=s;}catch(e){}if(!t)try{if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}t=t||'light';var r=document.documentElement;r.setAttribute('data-theme',t);if(t==='dark')r.classList.add('dark');else r.classList.remove('dark');})();</script>
     <link rel="stylesheet" href="assets/tailwind.min.css">
     <link rel="stylesheet" href="assets/common.css">
 
@@ -120,6 +121,7 @@
     </div>
 
     <script src="{{DATA_FILE}}" charset="utf-8"></script>
+    <script src="assets/theme.js" charset="utf-8"></script>
     <script src="assets/common.js" charset="utf-8"></script>
 </body>
 

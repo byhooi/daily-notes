@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const projectRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE_URL = 'https://jl.468024.xyz';
+const SITE_URL = 'https://daily.468024.xyz';
 // Git 在 Windows 检出时可能转换换行符，统一文本以保持跨平台构建一致。
 const readText = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 

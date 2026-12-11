@@ -1,12 +1,12 @@
 # 每日积累
 
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-38bdf8?style=flat-square)
-![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deploy-F38020?style=flat-square)
+![EdgeOne Pages](https://img.shields.io/badge/EdgeOne_Pages-Deploy-0052D9?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)
 
 一个面向小学生的中文语言学习网站，提供每日语言学习内容展示。
 
-🔗 **在线访问**: [jl.468024.xyz](https://jl.468024.xyz)
+🔗 **在线访问**: [daily.468024.xyz](https://daily.468024.xyz)
 
 ## 项目简介
 
@@ -33,7 +33,7 @@
 | 样式 | Tailwind CSS 3.4 | 实用优先的 CSS 框架 |
 | 交互 | 原生 JavaScript | ES6+，无框架依赖 |
 | 字体 | LXGW WenKai (霞鹜文楷) | 非阻塞异步加载 |
-| 部署 | Cloudflare Pages | 自定义域名 jl.468024.xyz |
+| 部署 | EdgeOne Pages | 自定义域名 daily.468024.xyz |
 
 ### 开发环境要求
 
@@ -93,7 +93,6 @@ daily-notes/
 │   ├── 4Adata.js          # 四年级上学期数据
 │   ├── 4Bdata.js          # 四年级下学期数据
 │   └── 5Adata.js          # 五年级上学期数据
-├── aaaa21a6810013376444ea1ff8ab1c4b.txt # 微信内链域名认证文件（必须保留在根目录）
 └── README.md              # 项目说明文档
 ```
 
@@ -230,29 +229,29 @@ window.data4A = [
 
 ## 部署说明
 
-项目通过 **Cloudflare Pages**（项目名 `daily-notes`）部署，绑定 GitHub 仓库 `main` 分支自动发布，站点域名为 **`jl.468024.xyz`**（已停用 GitHub Pages 与旧域名）。
+项目通过 **EdgeOne Pages**（项目名 `daily-notes`，国际版全球可用区不含中国大陆）部署，绑定 GitHub 仓库 `main` 分支自动发布，站点域名为 **`daily.468024.xyz`**（已停用 Cloudflare Pages、GitHub Pages 与旧域名）。
 
-仅修改学习数据的文字、日期或标题且不改变样式类名时，直接提交并推送数据文件即可自动部署，无需运行数据校验或重新生成入口 HTML。修改模板、Tailwind 配置或扫描内容中的样式类名时，发布前运行 `npm run build` 和 `npm run check:generated`，提交有变化的生成文件。`assets/tailwind.min.css` 与生成的入口 HTML 继续纳入版本控制，供 Cloudflare Pages 直接从根目录发布；不要重新加入 `.gitignore`。
+仅修改学习数据的文字、日期或标题且不改变样式类名时，直接提交并推送数据文件即可自动部署，无需运行数据校验或重新生成入口 HTML。修改模板、Tailwind 配置或扫描内容中的样式类名时，发布前运行 `npm run build` 和 `npm run check:generated`，提交有变化的生成文件。`assets/tailwind.min.css` 与生成的入口 HTML 继续纳入版本控制，供静态托管平台直接从根目录发布；不要重新加入 `.gitignore`。
 
-本地脚本、样式和数据均使用固定 URL，不再附加内容哈希。更新是否立即可见取决于正常的 HTTP 缓存策略；若部署完成后仍看到旧内容，可尝试强制刷新。
+本地脚本、样式和数据均使用固定 URL，不再附加内容哈希。根目录下 `edgeone.json` 为 `/assets/*` 配置 1 小时浏览器缓存、为 `/assets/logo/*` 配置 7 天缓存，HTML 入口与 `/data/*` 保持 `max-age=0` 确保每日积累更新立即可见；若部署完成后仍看到旧样式，可尝试强制刷新。
 
-页面规范链接（canonical）、分享元数据和站点地图统一使用 `jl.468024.xyz`。
+页面规范链接（canonical）、分享元数据和站点地图统一使用 `daily.468024.xyz`。
 
 部署后检查：
 
-- Cloudflare Pages 最近一次部署成功
-- `https://jl.468024.xyz` 可正常访问，HTTPS 证书有效
+- EdgeOne Pages 最近一次部署成功
+- `https://daily.468024.xyz` 可正常访问，HTTPS 证书有效
 - 各年级入口及 `assets/tailwind.min.css` 均可正常加载
 - 浏览器访问页面资源时无 404 或 CSP 报错
 
-访问：[jl.468024.xyz](https://jl.468024.xyz)
+访问：[daily.468024.xyz](https://daily.468024.xyz)
 
 ## 安全措施
 
 ### 内容安全策略 (CSP)
 ```
 # 入口页（index.html / 3A.html / 3B.html / 4A.html / 4B.html）
-script-src:  'self'（无内联脚本，事件统一在 JS 中绑定）
+script-src:  'self' 'sha256-...'（仅放行 head 内极简防闪白主题脚本哈希，无其它内联脚本，事件统一在 JS 中绑定）
 style-src:   'self' 'unsafe-inline' cdn.jsdelivr.net
 font-src:    'self' cdn.jsdelivr.net
 img-src:     'self' data: https:

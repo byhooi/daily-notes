@@ -8,7 +8,7 @@
         content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: https:;">
     <title>每日积累 - 内容生成</title>
 
-    <script src="assets/theme.js" charset="utf-8"></script>
+    <script>(function(){var t;try{var s=localStorage.getItem('theme');if(s==='dark'||s==='light')t=s;}catch(e){}if(!t)try{if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)t='dark';}catch(e){}t=t||'light';var r=document.documentElement;r.setAttribute('data-theme',t);if(t==='dark')r.classList.add('dark');else r.classList.remove('dark');})();</script>
     <link rel="stylesheet" href="assets/tailwind.min.css">
     <link rel="stylesheet" href="assets/common.css">
 
@@ -257,6 +257,7 @@
         </div>
     </div>
 
+    <script src="assets/theme.js" charset="utf-8"></script>
     <script>
         // 获取元素
         const form = document.getElementById('entryForm');

@@ -16,6 +16,7 @@ for (const { file, grade } of grades) {
     test(`${grade} 入口、日期排序和布局`, async ({ page }) => {
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
         await page.goto(`/${file}`);
         const count = await page.evaluate(grade => window[`data${grade}`].length, grade);
         await expect(page.locator('.card')).toHaveCount(count);
@@ -100,10 +101,14 @@ test('主题存储被禁止时正文和交互仍正常', async ({ page }) => {
     expect(errors).toEqual([]);
 });
 
-test('主题持久化，正文数据下载前已应用偏好', async ({ page }) => {
+test('主题持久化，外部脚本和数据未下完前已由内联脚本应用偏好', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
     await page.addInitScript(() => localStorage.setItem('theme', 'dark'));
     let release;
     const gate = new Promise(resolve => { release = resolve; });
+    await page.route('**/assets/theme.js*', async route => { await gate; await route.continue(); });
     await page.route('**/data/5Adata.js*', async route => { await gate; await route.continue(); });
     const navigation = page.goto('/index.html');
     try {
@@ -114,6 +119,10 @@ test('主题持久化，正文数据下载前已应用偏好', async ({ page }) 
     await navigation;
     await page.locator('.theme-toggle').click();
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe('light');
+    // 404 页也通过同源内联防闪白脚本生效（addInitScript 在每次导航重设为 dark），无 CSP 报错
+    await page.goto('/404.html');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    expect(errors).toEqual([]);
 });
 
 test('快速输入后清空不会被旧定时器重新过滤', async ({ page }) => {

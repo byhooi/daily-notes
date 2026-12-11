@@ -3,14 +3,22 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadGrades, renderPages, renderSitemap } from '../../scripts/build-pages.mjs';
 
-test('全部入口均来自模板与 grades.json，主题脚本在 head，资源使用固定路径', () => {
+test('全部入口均来自模板与 grades.json，首屏防闪白内联且通过 CSP 哈希放行，资源使用固定路径', () => {
     const grades = loadGrades();
     const pages = renderPages();
     assert.equal(pages.length, grades.length);
     for (const page of pages) {
+        const headHtml = page.html.slice(0, page.html.indexOf('</head>'));
+        const inlineMatch = headHtml.match(/<script>([\s\S]*?)<\/script>/);
+        assert.ok(inlineMatch, `${page.file} <head> 缺少首屏内联主题初始化脚本`);
+        const sha256 = createHash('sha256').update(inlineMatch[1], 'utf8').digest('base64');
+        assert.ok(headHtml.includes(`'sha256-${sha256}'`), `${page.file} CSP 缺少内联脚本哈希 sha256-${sha256}`);
+        assert.doesNotMatch(headHtml, /<script[^>]+src=/, `${page.file} <head> 不应再包含阻塞外链脚本`);
+
         assert.ok(page.html.includes(`data-grade="${page.grade}"`));
         assert.ok(page.html.includes('src="assets/theme.js"'));
         assert.ok(page.html.includes(`src="${page.dataFile}"`));
@@ -18,16 +26,28 @@ test('全部入口均来自模板与 grades.json，主题脚本在 head，资源
         assert.ok(page.html.includes('href="assets/common.css"'));
         assert.ok(page.html.includes('href="assets/tailwind.min.css"'));
         assert.doesNotMatch(page.html, /(?:href|src)="(?:assets|data)\/[^"\s]*\?/);
-        assert.ok(page.html.indexOf('assets/theme.js') < page.html.indexOf('</head>'));
+        assert.ok(page.html.indexOf('src="assets/theme.js"') < page.html.indexOf('src="assets/common.js"'));
         assert.equal(page.html.match(/assets\/theme\.js/g).length, 1);
         assert.ok(!page.html.includes('{{'));
-        assert.match(page.html, /jl\.468024\.xyz/);
+        assert.match(page.html, /daily\.468024\.xyz/);
     }
+
+    const notFound = readFileSync(new URL('../../404.html', import.meta.url), 'utf8');
+    const nfHead = notFound.slice(0, notFound.indexOf('</head>'));
+    const nfInline = nfHead.match(/<script>([\s\S]*?)<\/script>/);
+    assert.ok(nfInline, '404.html <head> 缺少首屏内联主题初始化脚本');
+    const nfSha = createHash('sha256').update(nfInline[1], 'utf8').digest('base64');
+    assert.ok(nfHead.includes(`'sha256-${nfSha}'`), '404.html CSP 缺少内联脚本哈希');
+    assert.doesNotMatch(nfHead, /<script[^>]+src=/);
 
     const sitemap = renderSitemap();
     for (const page of grades) {
         assert.ok(sitemap.includes(`<loc>${page.url}</loc>`));
     }
+
+    const edgeone = JSON.parse(readFileSync(new URL('../../edgeone.json', import.meta.url), 'utf8'));
+    assert.ok(Array.isArray(edgeone.headers) && edgeone.headers.length >= 2);
+    assert.equal(edgeone.headers.some(rule => rule.source === '/*' || rule.source.startsWith('/data')), false);
 });
 
 test('缺少数据时生成器报错，不写入入口', () => {

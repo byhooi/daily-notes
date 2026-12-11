@@ -98,5 +98,7 @@ function initTheme() {
     updateThemeIcon(theme);
 }
 
-// 在 head 中加载，只设置根元素，不等待正文或字体下载。
-applyTheme(readPreferredTheme());
+// 若页头内联脚本尚未应用主题（如独立调用），补设根元素偏好
+if (!document.documentElement.hasAttribute('data-theme')) {
+    applyTheme(readPreferredTheme());
+}
