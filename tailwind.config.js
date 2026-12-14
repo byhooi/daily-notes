@@ -10,6 +10,7 @@ module.exports = {
   safelist: [
     // 保留自定义高亮样式
     'highlight-red',
+    'highlight-blue',
     'search-highlight',
     // 保留动画相关类
     'fade-in',
