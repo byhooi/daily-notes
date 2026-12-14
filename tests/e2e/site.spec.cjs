@@ -301,10 +301,11 @@ test('内容工具使用本地日期，存储异常也能生成内容', async ({
     });
     await page.goto('/admin.html');
     await expect(page.locator('#dateInput')).toHaveValue('2026-10-09');
-    await page.locator('#contentInput').fill('这是##重点##内容。');
+    await page.locator('#contentInput').fill('这是##重点##内容，还有@@动态@@描写。');
     await page.getByRole('button', { name: '生成内容' }).click();
     await expect(page.locator('#previewArea')).toContainText('2026-10-09');
     await expect(page.locator('#previewArea')).toContainText("<span class='highlight-red'>重点</span>");
+    await expect(page.locator('#previewArea')).toContainText("<span class='highlight-blue'>动态</span>");
 });
 
 test('内容工具引号配对、小数点保留、回车防丢稿与主题按钮定位', async ({ page }) => {

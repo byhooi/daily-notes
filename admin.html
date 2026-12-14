@@ -215,18 +215,22 @@
                                 <path
                                     d="M256 8C119.043 8 8 119.083 8 256c0 136.997 111.043 248 248 248s248-111.003 248-248C504 119.083 392.957 8 256 8zm0 110c23.196 0 42 18.804 42 42s-18.804 42-42 42-42-18.804-42-42 18.804-42 42-42zm56 254c0 6.627-5.373 12-12 12h-88c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h12v-64h-12c-6.627 0-12-5.373-12-12v-24c0-6.627 5.373-12 12-12h64c6.627 0 12 5.373 12 12v100h12c6.627 0 12 5.373 12 12v24z" />
                             </svg>
-                            <span class="font-medium">文字标红功能</span>
+                            <span class="font-medium">文字高亮功能</span>
                         </div>
-                        <p class="text-sm mb-2">使用 <code class="px-1 py-0.5 rounded text-xs"
+                        <p class="text-sm mb-2">
+                            使用 <code class="px-1 py-0.5 rounded text-xs"
                                 style="background-color: var(--input-bg); border: 1px solid var(--input-border);">##文字##</code>
-                            格式将文字标记为红色</p>
+                            标红，使用 <code class="px-1 py-0.5 rounded text-xs"
+                                style="background-color: var(--input-bg); border: 1px solid var(--input-border);">@@文字@@</code>
+                            标蓝
+                        </p>
                         <div class="text-xs opacity-75">
-                            示例：这是一个##重要##的词汇 → 这是一个<span class="highlight-red">重要</span>的词汇
+                            示例：##桃花盛开##，@@蜜蜂飞舞@@ → <span class="highlight-red">桃花盛开</span>，<span class="highlight-blue">蜜蜂飞舞</span>
                         </div>
                     </div>
 
                     <textarea id="contentInput" class="form-input h-48" required
-                        placeholder="输入内容，每行一个条目...&#10;例如：今天天气很好，##阳光明媚##，适合外出游玩。"></textarea>
+                        placeholder="输入内容，每行一个条目...&#10;例如：今天天气很好，##阳光明媚##，@@微风拂面@@。"></textarea>
                     <div class="mt-4 flex items-center gap-4 flex-wrap">
                         <button type="submit" class="btn btn-primary">
                             <svg width="14" height="14" viewBox="0 0 512 512" fill="currentColor" class="mr-1"
@@ -290,16 +294,27 @@
             return div.innerHTML;
         }
 
-        // 新增：辅助函数，处理高亮标记和全角转换
-        // quoteState 由调用方跨行传入并复用，保证 ##高亮## 内外的引号也能正确配对
+        // 高亮标记映射：与 common.css 中的红（静）/蓝（动）配色一致
+        const HIGHLIGHT_MARKERS = [
+            { marker: '##', className: 'highlight-red' },
+            { marker: '@@', className: 'highlight-blue' }
+        ];
+        const HIGHLIGHT_SPLIT_REGEX = /(##.*?##|@@.*?@@)/g;
+
+        // 辅助函数，处理高亮标记和全角转换
+        // quoteState 由调用方跨行传入并复用，保证高亮内外的引号也能正确配对
         function processLineForHighlightingAndFullWidth(line, toFullWidthFunc, quoteState) {
-            const parts = line.split(/(##.*?##)/g); // 按 ##标记## 分割，并保留标记部分
+            const parts = line.split(HIGHLIGHT_SPLIT_REGEX); // 按高亮标记分割，并保留标记部分
             let processedLine = "";
             for (const part of parts) {
-                if (part.startsWith("##") && part.endsWith("##")) {
-                    const highlightedText = part.substring(2, part.length - 2); // 提取标记内的文本
+                const matched = HIGHLIGHT_MARKERS.find(
+                    ({ marker }) => part.startsWith(marker) && part.endsWith(marker) && part.length >= marker.length * 2
+                );
+                if (matched) {
+                    const markerLen = matched.marker.length;
+                    const highlightedText = part.substring(markerLen, part.length - markerLen); // 提取标记内的文本
                     // 转义 HTML 后再包裹在 span 中
-                    processedLine += `<span class='highlight-red'>${escapeHtml(toFullWidthFunc(highlightedText, quoteState))}</span>`;
+                    processedLine += `<span class='${matched.className}'>${escapeHtml(toFullWidthFunc(highlightedText, quoteState))}</span>`;
                 } else {
                     processedLine += escapeHtml(toFullWidthFunc(part, quoteState)); // 对非标记部分转义并应用全角转换
                 }

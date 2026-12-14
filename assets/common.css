@@ -451,15 +451,14 @@ body {
     color: #fc8181;
 }
 
-/* 蓝色高亮:动静结合类条目里与红色对照用(红=静,蓝=动)。
-   #2b6cb0 在浅色卡底约 5.9:1,和红色的 #c53030 同一档可读性 */
+/* 动静结合：红色标静，蓝色标动。提高蓝色饱和度，和偏蓝灰的正文拉开差距。 */
 .highlight-blue {
-    color: #2b6cb0;
+    color: #0055ee;
+    font-weight: 600;
 }
 
-/* 深色卡底换亮蓝,和亮红 #fc8181 对应 */
 [data-theme="dark"] .highlight-blue {
-    color: #90cdf4;
+    color: #59baff;
 }
 
 /* 搜索命中:原来是亮绿 #48bb78 底 + 白字,只有 2.43:1——
@@ -709,22 +708,19 @@ body {
         page-break-after: avoid;
     }
 
-    /* 重点保留朱砂红与柔底标注，同时加粗，主动选择黑白打印也能辨认 */
-    .card .highlight-red {
-        color: #c53030 !important;
-        background-color: #fff5f5 !important;
-        padding: 0 0.14em;
-        border-radius: 0.6mm;
+    /* 打印时只用字色和加粗标注重点，黑白打印也能辨认 */
+    .card .highlight-red,
+    .card .highlight-blue {
+        background: transparent !important;
         font-weight: 700;
     }
 
-    /* 蓝色重点同样保留柔底标注,与红色对照 */
+    .card .highlight-red {
+        color: #c53030 !important;
+    }
+
     .card .highlight-blue {
         color: #2b6cb0 !important;
-        background-color: #ebf8ff !important;
-        padding: 0 0.14em;
-        border-radius: 0.6mm;
-        font-weight: 700;
     }
 
     /* 搜索命中用下划线，不盖住原本的红色重点，也不产生深底黑字 */
