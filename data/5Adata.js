@@ -126,5 +126,10 @@ window.data5A = [
     {
         date: "2026-12-11",
         content: "放眼望去，校园瞬间换上了银白的新装。教学楼的屋顶、操场的跑道、路旁的香樟树，都被一层薄雪覆盖着。洁白的雪景洗净了尘世的喧嚣，天地间一片清澄素净。"
+    },
+    {
+        date: "2026-12-14",
+        title: "（动静结合）",
+        content: "远处的河岸上，<span class='highlight-red'>粉红色的桃花，雪白的梨花，开始缀满了花蕾，</span>它们招引来一<span class='highlight-blue'>群群蜜蜂在上面飞舞着；</span>柳树抽出嫩绿的新芽，开始舒展她那长长的辫子，<span class='highlight-blue'>在春风中摇摆着。</span>"
     }
 ];
