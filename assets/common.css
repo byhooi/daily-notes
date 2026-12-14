@@ -451,6 +451,17 @@ body {
     color: #fc8181;
 }
 
+/* 蓝色高亮:动静结合类条目里与红色对照用(红=静,蓝=动)。
+   #2b6cb0 在浅色卡底约 5.9:1,和红色的 #c53030 同一档可读性 */
+.highlight-blue {
+    color: #2b6cb0;
+}
+
+/* 深色卡底换亮蓝,和亮红 #fc8181 对应 */
+[data-theme="dark"] .highlight-blue {
+    color: #90cdf4;
+}
+
 /* 搜索命中:原来是亮绿 #48bb78 底 + 白字,只有 2.43:1——
    搜索是找特定内容的场景,命中处最该清楚,反而最糊。
    改用日期同源的深绿,白字 6.72:1;内边距放宽到 .15em,中文笔画不贴边 */
@@ -702,6 +713,15 @@ body {
     .card .highlight-red {
         color: #c53030 !important;
         background-color: #fff5f5 !important;
+        padding: 0 0.14em;
+        border-radius: 0.6mm;
+        font-weight: 700;
+    }
+
+    /* 蓝色重点同样保留柔底标注,与红色对照 */
+    .card .highlight-blue {
+        color: #2b6cb0 !important;
+        background-color: #ebf8ff !important;
         padding: 0 0.14em;
         border-radius: 0.6mm;
         font-weight: 700;
