@@ -131,5 +131,10 @@ window.data5A = [
         date: "2026-12-14",
         title: "（动静结合）",
         content: "远处的河岸上，<span class='highlight-red'>粉红色的桃花，雪白的梨花，开始缀满了花蕾，</span>它们招引来一<span class='highlight-blue'>群群蜜蜂在上面飞舞着；</span>柳树抽出嫩绿的新芽，开始舒展她那长长的辫子，<span class='highlight-blue'>在春风中摇摆着。</span>"
+    },
+    {
+        date: "2026-12-15",
+        title: "（动静结合）",
+        content: "八月的风送来了桂花的香，你瞧，<span class='highlight-red'>那桂花树的枝丫间，开满了星星点点的小花，</span>它们像缀在绿叶上的金纽扣，又似撒落的碎钻，三三两两挤在一起，躲在碧绿的叶片后，怯生生的。<span class='highlight-blue'>风一吹，桂花便簌簌地落下来，</span>像是下了一场金色的雨。"
     }
 ];
