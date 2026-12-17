@@ -140,6 +140,6 @@ window.data5A = [
     {
         date: "2026-12-17",
         title: "（动静结合）",
-        content: "天色慢慢暗下来，<span class='highlight-blue'>雨点悄无声息地落下来。起初只是细细的雨丝，轻轻拂过树叶，沙沙作响。没过一会儿，雨势变大，豆大的雨点噼里啪啦砸在玻璃窗上，又顺着屋檐往下淌，汇成一条条细线。</span><span class='highlight-red'>远处的楼房蒙上一层薄薄的水雾，朦朦胧胧的。</span>"
+        content: "天色慢慢暗下来，<span class='highlight-blue'>雨点悄无声息地落下来。起初只是细细的雨丝，轻轻拂过树叶，沙沙作响。没过一会儿，雨势变大，豆大的雨点噼里啪啦砸在玻璃窗上，又顺着屋檐往下淌，</span>汇成一条条细线。<span class='highlight-red'>远处的楼房蒙上一层薄薄的水雾，朦朦胧胧的。</span>"
     }
 ];
