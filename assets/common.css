@@ -451,10 +451,9 @@ body {
     color: #fc8181;
 }
 
-/* 动静结合：红色标静，蓝色标动。提高蓝色饱和度，和偏蓝灰的正文拉开差距。 */
+/* 动静结合：红色标静，蓝色标动。提高蓝色饱和度，和偏蓝灰的正文拉开差距，并与红色保持相同字重。 */
 .highlight-blue {
     color: #0055ee;
-    font-weight: 600;
 }
 
 [data-theme="dark"] .highlight-blue {
