@@ -44,27 +44,6 @@
       padding: 32px 16px 60px;
     }
 
-    /* 顶部悬浮操作条（打印时隐藏） */
-    .toolbar {
-      max-width: 920px;
-      margin: 0 auto 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 18px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(8px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
-    }
-
-    .toolbar-tip {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
     /* 主容器 */
     .sheet {
       max-width: 920px;
@@ -483,11 +462,6 @@
       .answer-items {
         grid-template-columns: 1fr;
       }
-      .toolbar {
-        flex-direction: column;
-        align-items: stretch;
-        text-align: center;
-      }
     }
 
     /* 打印样式优化 */
@@ -509,7 +483,6 @@
       }
 
       .no-print,
-      .toolbar,
       .screen-divider {
         display: none !important;
       }
@@ -634,10 +607,6 @@
   </style>
 </head>
 <body>
-
-  <div class="toolbar no-print">
-    <span class="toolbar-tip">💡 提示：已按 A4 纸张优化排版，错题按五年级 → 三年级逆序排列，参考答案自动单独成页。</span>
-  </div>
 
   <div class="sheet">
     <header class="doc-header">
