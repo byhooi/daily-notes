@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy"
     content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:;">
-  <title>“的、地、得” 魔法通关秘籍</title>
+  <title>“的、地、得” 通关检测</title>
   <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="icon" href="assets/logo/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="assets/logo/apple-touch-icon.png">
@@ -63,27 +63,6 @@
     .toolbar-tip {
       font-size: 0.9rem;
       color: var(--muted);
-    }
-
-    .print-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
-      color: #ffffff;
-      border: none;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .print-btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
     }
 
     /* 主容器 */
@@ -658,12 +637,11 @@
 
   <div class="toolbar no-print">
     <span class="toolbar-tip">💡 提示：已按 A4 纸张优化排版，错题按五年级 → 三年级逆序排列，参考答案自动单独成页。</span>
-    <button class="print-btn" type="button" onclick="window.print()">🖨️ 打印通关秘籍</button>
   </div>
 
   <div class="sheet">
     <header class="doc-header">
-      <h1>📝 “的、地、得” 魔法通关秘籍</h1>
+      <h1>📝 “的、地、得” 通关检测</h1>
     </header>
 
     <!-- 三大规则卡片 -->
@@ -709,7 +687,7 @@
             <th class="col-sentence">原句（有错 ❌）</th>
             <th class="col-sentence">正确写法（✔️）</th>
             <th class="col-source">错题来源</th>
-            <th class="col-reason">魔法解析</th>
+            <th class="col-reason">原因解析</th>
           </tr>
         </thead>
         <tbody>
@@ -790,41 +768,55 @@
           <!-- 四年级上 (4Adata.js) -->
           <tr>
             <td class="col-no">11</td>
+            <td>围观<span class="tag-wrong">地</span>同学似乎比我们还着急。</td>
+            <td>围观<span class="tag-right">的</span>同学似乎比我们还着急。</td>
+            <td><span class="source-tag grade-4a">四上 · 12-22</span></td>
+            <td class="reason-text">“同学”是名词。</td>
+          </tr>
+          <tr>
+            <td class="col-no">12</td>
+            <td>耳朵时刻听着门口<span class="tag-wrong">地</span>声响。</td>
+            <td>耳朵时刻听着门口<span class="tag-right">的</span>声响。</td>
+            <td><span class="source-tag grade-4a">四上 · 12-11</span></td>
+            <td class="reason-text">“声响”是名词。</td>
+          </tr>
+          <tr>
+            <td class="col-no">13</td>
             <td>像极了一头发怒<span class="tag-wrong">地</span>小兽。</td>
             <td>像极了一头发怒<span class="tag-right">的</span>小兽。</td>
             <td><span class="source-tag grade-4a">四上 · 12-09</span></td>
             <td class="reason-text">“小兽”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">12</td>
+            <td class="col-no">14</td>
             <td>强忍住狼尿狼屎<span class="tag-wrong">地</span>恶臭。</td>
             <td>强忍住狼尿狼屎<span class="tag-right">的</span>恶臭。</td>
             <td><span class="source-tag grade-4a">四上 · 11-06</span></td>
             <td class="reason-text">“恶臭”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">13</td>
+            <td class="col-no">15</td>
             <td>将洞口<span class="tag-wrong">地</span>荆棘丛扒开个窟窿。</td>
             <td>将洞口<span class="tag-right">的</span>荆棘丛扒开个窟窿。</td>
             <td><span class="source-tag grade-4a">四上 · 11-06</span></td>
             <td class="reason-text">“荆棘丛”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">14</td>
+            <td class="col-no">16</td>
             <td>成为一个阳光向上<span class="tag-wrong">地</span>孩子。</td>
             <td>成为一个阳光向上<span class="tag-right">的</span>孩子。</td>
             <td><span class="source-tag grade-4a">四上 · 10-16</span></td>
             <td class="reason-text">“孩子”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">15</td>
+            <td class="col-no">17</td>
             <td>洒在蓝布上<span class="tag-wrong">地</span>碎银。</td>
             <td>洒在蓝布上<span class="tag-right">的</span>碎银。</td>
             <td><span class="source-tag grade-4a">四上 · 10-10</span></td>
             <td class="reason-text">“碎银”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">16</td>
+            <td class="col-no">18</td>
             <td>活像调皮娃娃<span class="tag-wrong">地</span>眼睛。</td>
             <td>活像调皮娃娃<span class="tag-right">的</span>眼睛。</td>
             <td><span class="source-tag grade-4a">四上 · 10-10</span></td>
@@ -833,28 +825,28 @@
 
           <!-- 三年级下 (3Bdata.js) -->
           <tr>
-            <td class="col-no">17</td>
+            <td class="col-no">19</td>
             <td>被一层厚重<span class="tag-wrong">地</span>迷雾困住。</td>
             <td>被一层厚重<span class="tag-right">的</span>迷雾困住。</td>
             <td><span class="source-tag grade-3b">三下 · 04-25</span></td>
             <td class="reason-text">“迷雾”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">18</td>
+            <td class="col-no">20</td>
             <td>猛地塞进张大<span class="tag-wrong">地</span>嘴里。</td>
             <td>猛地塞进张大<span class="tag-right">的</span>嘴里。</td>
             <td><span class="source-tag grade-3b">三下 · 04-17</span></td>
             <td class="reason-text">“嘴”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">19</td>
+            <td class="col-no">21</td>
             <td>倔强<span class="tag-wrong">的</span>不肯落下来。</td>
             <td>倔强<span class="tag-right">地</span>不肯落下来。</td>
             <td><span class="source-tag grade-3b">三下 · 04-10</span></td>
             <td class="reason-text">修饰动作短语。</td>
           </tr>
           <tr>
-            <td class="col-no">20</td>
+            <td class="col-no">22</td>
             <td>沉重<span class="tag-wrong">的</span>喘不过气来。</td>
             <td>沉重<span class="tag-right">得</span>喘不过气来。</td>
             <td><span class="source-tag grade-3b">三下 · 04-10</span></td>
@@ -863,28 +855,35 @@
 
           <!-- 三年级上 (3Adata.js) -->
           <tr>
-            <td class="col-no">21</td>
+            <td class="col-no">23</td>
+            <td>数不尽<span class="tag-wrong">地</span>地方风味。</td>
+            <td>数不尽<span class="tag-right">的</span>地方风味。</td>
+            <td><span class="source-tag grade-3a">三上 · 12-16</span></td>
+            <td class="reason-text">“地方风味”是名词短语。</td>
+          </tr>
+          <tr>
+            <td class="col-no">24</td>
             <td>站在清澈<span class="tag-wrong">地</span>水中。</td>
             <td>站在清澈<span class="tag-right">的</span>水中。</td>
             <td><span class="source-tag grade-3a">三上 · 12-03</span></td>
             <td class="reason-text">“水”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">22</td>
+            <td class="col-no">25</td>
             <td>唯有傲霜<span class="tag-wrong">地</span>菊花迎风怒放。</td>
             <td>唯有傲霜<span class="tag-right">的</span>菊花迎风怒放。</td>
             <td><span class="source-tag grade-3a">三上 · 11-26</span></td>
             <td class="reason-text">“菊花”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">23</td>
+            <td class="col-no">26</td>
             <td>发出“刷刷”<span class="tag-wrong">地</span>响声。</td>
             <td>发出“刷刷”<span class="tag-right">的</span>响声。</td>
             <td><span class="source-tag grade-3a">三上 · 11-18</span></td>
             <td class="reason-text">“响声”是名词。</td>
           </tr>
           <tr>
-            <td class="col-no">24</td>
+            <td class="col-no">27</td>
             <td>迫不及待<span class="tag-wrong">的</span>打开电视。</td>
             <td>迫不及待<span class="tag-right">地</span>打开电视。</td>
             <td><span class="source-tag grade-3a">三上 · 11-11</span></td>
@@ -915,6 +914,8 @@
         <li>爸爸严肃<u class="typo-mark">的</u>（<span class="bracket-inline"></span>）对我说：“写作业时不能马虎。”</li>
         <li>讲台被老师震<u class="typo-mark">地</u>（<span class="bracket-inline"></span>）瑟瑟发抖，全班瞬间安静了下来。</li>
         <li>看着被摔坏的玩具，他心疼<u class="typo-mark">的</u>（<span class="bracket-inline"></span>）哭了起来。</li>
+        <li>这些纳米机器人真神奇，它们<u class="typo-mark">得</u>（<span class="bracket-inline"></span>）体积比灰尘还要小得多。</li>
+        <li>夕阳西下，晚霞映出了连绵<u class="typo-mark">地</u>（<span class="bracket-inline"></span>）山峰<u class="typo-mark">地</u>（<span class="bracket-inline"></span>）轮廓。</li>
       </ol>
     </div>
 
@@ -959,6 +960,8 @@
             <div>6. 严肃（ <span class="ans-key">地</span> ）对我说</div>
             <div>7. 震（ <span class="ans-key">得</span> ）瑟瑟发抖</div>
             <div>8. 心疼（ <span class="ans-key">地</span> ）哭了起来</div>
+            <div>9. 它们（ <span class="ans-key">的</span> ）体积</div>
+            <div>10. 连绵（ <span class="ans-key">的</span> ）山峰（ <span class="ans-key">的</span> ）轮廓</div>
           </div>
         </div>
 
