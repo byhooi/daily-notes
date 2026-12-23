@@ -36,6 +36,7 @@ export function renderPages(root = projectRoot) {
     return loadGrades(root).map(page => {
         const html = template
             .replaceAll('{{GRADE}}', page.grade)
+            .replaceAll('{{GRADE_LABEL}}', page.label)
             .replaceAll('{{TITLE}}', page.title)
             .replaceAll('{{DATA_FILE}}', requireResource(page.dataFile))
             .replaceAll('{{PAGE_URL}}', page.url);

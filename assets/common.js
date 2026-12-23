@@ -120,7 +120,7 @@ function createCards(withAnimation = true) {
         cardInner.className = 'relative h-full flex flex-col';
 
         const dateContainer = document.createElement('div');
-        dateContainer.className = 'mb-3 pr-10';
+        dateContainer.className = 'card-date-bar mb-3 pr-10';
         const dateLabel = document.createElement('span');
         dateLabel.className = 'date-label text-lg';
         const numberSpan = document.createElement('span');
@@ -201,14 +201,41 @@ function createCards(withAnimation = true) {
 
 // 打印事件处理函数 - 使用命名函数以便管理
 // 重建卡片后立即重新应用搜索:打印只输出当前搜出的卡片,打印结束后过滤与高亮也不丢失
+function updatePrintPageFooter() {
+    const label = document.documentElement.dataset.gradeLabel;
+    if (!label) return;
+    const escaped = label.replace(/\\/g, '\\\\').replace(/"/g, '\\"').replace(/[\r\n]/g, ' ');
+    let styleEl = document.getElementById('printPageMetaStyle');
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = 'printPageMetaStyle';
+        document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = `@page { @bottom-left { content: "每日积累 · ${escaped}"; } }`;
+}
+
+function updatePrintFilterLabel(active) {
+    const subtitle = document.querySelector('header p');
+    if (!subtitle) return;
+    if (!active || !currentSearch) {
+        delete subtitle.dataset.printFilter;
+        return;
+    }
+    const visibleCount = Array.from(document.querySelectorAll('#cardView .card'))
+        .filter(card => card.style.display !== 'none').length;
+    subtitle.dataset.printFilter = `筛选打印 · 共 ${visibleCount} 篇`;
+}
+
 function handleBeforePrint() {
     document.body.classList.add('is-printing');
     createCards(false); // 打印排序:最旧在前,不做入场动画
     updateCardVisibility();
+    updatePrintFilterLabel(true);
 }
 
 function handleAfterPrint() {
     document.body.classList.remove('is-printing');
+    updatePrintFilterLabel(false);
     createCards(false); // 恢复正常排序
     updateCardVisibility();
 }
@@ -375,6 +402,7 @@ function initPage() {
 
     try {
         currentGrade = detectCurrentGrade();
+        updatePrintPageFooter();
 
         currentEntries = loadGradeData(currentGrade);
         createCards(true);

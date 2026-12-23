@@ -360,17 +360,45 @@
 
     .bracket-inline {
       display: inline-block;
-      min-width: 40px;
+      min-width: 46px;
       text-align: center;
     }
 
     .blank-line {
       display: inline-block;
-      width: 48px;
+      width: 56px;
       border-bottom: 1.5px solid #334155;
       margin: 0 3px;
       height: 16px;
       vertical-align: baseline;
+    }
+
+    /* 练习区答题信息栏 */
+    .student-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 18px;
+      margin: 0 0 16px;
+      padding: 8px 14px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 0.9rem;
+      color: #334155;
+    }
+
+    .student-meta .meta-line {
+      display: inline-block;
+      width: 84px;
+      border-bottom: 1.2px solid #475569;
+      margin-left: 2px;
+      vertical-align: baseline;
+    }
+
+    .student-meta .meta-line.short {
+      width: 56px;
     }
 
     /* 屏幕预览中答案区与做题区的分隔提示 */
@@ -467,11 +495,37 @@
     /* 打印样式优化 */
     @page {
       size: A4 portrait;
-      margin: 12mm 14mm;
+      margin: 11mm 12mm 14mm;
+
+      @bottom-left {
+        content: "“的、地、得” 通关检测";
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+      }
+
+      @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+        font-size: 8pt;
+        color: #64748b;
+        font-variant-numeric: tabular-nums;
+      }
     }
 
     @media print {
-      * {
+      .card,
+      .card-char,
+      .card-formula,
+      th,
+      tbody tr:nth-child(even),
+      .tag-wrong,
+      .tag-right,
+      .source-tag,
+      .task-pill,
+      .exercise-box,
+      .answer-card,
+      .student-meta {
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
       }
@@ -496,49 +550,73 @@
       }
 
       .doc-header {
-        padding-bottom: 12px;
-        margin-bottom: 14px;
+        padding-bottom: 6pt;
+        margin-bottom: 8pt;
+        break-after: avoid;
+        page-break-after: avoid;
       }
 
       h1 {
-        font-size: 1.85rem;
+        font-size: 16.5pt;
       }
 
       .magic-cards {
         grid-template-columns: repeat(3, 1fr) !important;
-        gap: 10px;
-        margin-bottom: 14px;
+        gap: 6pt;
+        margin-bottom: 8pt;
         break-inside: avoid;
         page-break-inside: avoid;
       }
 
       .card {
-        padding: 10px 12px;
+        padding: 6pt 8pt;
+        border-width: 1pt;
+      }
+
+      .card.de { border-color: #f43f5e; }
+      .card.di { border-color: #10b981; border-style: dashed; }
+      .card.de2 { border-color: #d97706; border-style: double; border-width: 2pt; }
+
+      .card-top {
+        margin-bottom: 4pt;
       }
 
       .card-title {
-        font-size: 1.05rem;
+        font-size: 9.5pt;
       }
 
       .card-char {
-        width: 28px;
-        height: 28px;
-        font-size: 0.98rem;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        font-size: 8.5pt;
       }
 
       .card-formula {
-        font-size: 0.84rem;
-        padding: 4px 6px;
+        font-size: 8pt;
+        padding: 2pt 4pt;
+        margin-bottom: 4pt;
       }
 
       .card-example {
-        font-size: 0.8rem;
+        font-size: 7.5pt;
+        line-height: 1.35;
       }
 
       .section-head {
-        margin: 14px 0 8px;
+        margin: 8pt 0 5pt;
+        padding-left: 8pt;
+        border-left-width: 3pt;
         break-after: avoid;
         page-break-after: avoid;
+      }
+
+      .section-head h2 {
+        font-size: 11pt;
+      }
+
+      .section-note {
+        font-size: 8pt;
       }
 
       .table-wrap {
@@ -557,9 +635,46 @@
       }
 
       th, td {
-        padding: 5.5px 8px;
-        font-size: 0.84rem;
-        line-height: 1.45;
+        padding: 2.8pt 4.5pt;
+        font-size: 8pt;
+        line-height: 1.32;
+      }
+
+      th {
+        font-size: 7.8pt;
+      }
+
+      .col-no {
+        width: 22px;
+        font-size: 7.5pt;
+      }
+
+      .col-sentence {
+        width: 31%;
+      }
+
+      .col-source {
+        width: 72px;
+      }
+
+      .source-tag {
+        font-size: 7pt;
+        padding: 0.8pt 4.5pt;
+        border-color: #94a3b8;
+      }
+
+      .reason-text {
+        font-size: 7.5pt;
+      }
+
+      .tag-wrong {
+        padding: 0 2.5pt;
+        border: 0.7pt dashed #be123c;
+      }
+
+      .tag-right {
+        padding: 0 2.5pt;
+        border: 0.7pt solid #047857;
       }
 
       .exercise-section {
@@ -567,16 +682,57 @@
         page-break-before: always;
       }
 
+      .exercise-section .section-head {
+        margin: 0 0 8pt;
+      }
+
+      .exercise-section .section-head h2 {
+        font-size: 14pt;
+      }
+
+      .student-meta {
+        margin: 0 0 12pt;
+        padding: 6pt 12pt;
+        font-size: 9.5pt;
+        border-color: #94a3b8;
+      }
+
+      .student-meta .meta-line {
+        width: 24mm;
+      }
+
+      .student-meta .meta-line.short {
+        width: 16mm;
+      }
+
       .exercise-box {
-        padding: 16px 20px;
-        margin-bottom: 16px;
+        padding: 12pt 16pt;
+        margin-bottom: 12pt;
         break-inside: avoid;
         page-break-inside: avoid;
       }
 
+      .exercise-title {
+        font-size: 10.5pt;
+        margin-bottom: 10pt;
+      }
+
+      .task-pill {
+        font-size: 8.5pt;
+      }
+
       .exercise-list li {
-        margin-bottom: 10px;
-        font-size: 0.96rem;
+        margin-bottom: 11pt;
+        font-size: 10.5pt;
+        line-height: 1.75;
+      }
+
+      .bracket-inline {
+        min-width: 14mm;
+      }
+
+      .blank-line {
+        width: 15mm;
       }
 
       /* 强制参考答案从全新一页开始，并且内部不拆分 */
@@ -587,17 +743,24 @@
       }
 
       .answer-header {
-        padding-bottom: 14px;
-        margin-bottom: 16px;
+        padding-bottom: 10pt;
+        margin-bottom: 12pt;
+      }
+
+      .answer-header h2 {
+        font-size: 16.5pt;
       }
 
       .answer-card {
+        padding: 11pt 15pt;
         break-inside: avoid;
         page-break-inside: avoid;
       }
 
       .answer-items {
         grid-template-columns: repeat(2, 1fr) !important;
+        font-size: 10pt;
+        line-height: 1.65;
       }
 
       .answer-items.single-col {
@@ -867,6 +1030,13 @@
       <div class="section-head">
         <h2>✍️ 趁热打铁 —— 巩固练习题</h2>
         <span class="section-note">先读清后面的词，再动笔填写</span>
+      </div>
+
+      <div class="student-meta">
+        <span>姓名：<span class="meta-line"></span></span>
+        <span>日期：<span class="meta-line"></span></span>
+        <span>用时：<span class="meta-line short"></span></span>
+        <span>得分：<span class="meta-line short"></span></span>
       </div>
 
     <div class="exercise-box">

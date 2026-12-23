@@ -479,7 +479,22 @@ body {
 /* 打印使用 A4 单栏文档流，避免屏幕端 grid/flex 干扰分页 */
 @page {
     size: A4 portrait;
-    margin: 12mm 14mm;
+    margin: 14mm 14mm 16mm;
+
+    @bottom-left {
+        content: "每日积累";
+        font-family: 'LXGW WenKai', '霞鹜文楷', sans-serif;
+        font-size: 8.5pt;
+        color: #5f6b7a;
+    }
+
+    @bottom-right {
+        content: counter(page) " / " counter(pages);
+        font-family: 'LXGW WenKai', '霞鹜文楷', sans-serif;
+        font-size: 8.5pt;
+        color: #5f6b7a;
+        font-variant-numeric: tabular-nums;
+    }
 }
 
 @media print {
@@ -492,17 +507,26 @@ body {
         --background-color: #ffffff !important;
         --text-color: #242f3d !important;
         --card-background: #ffffff !important;
-        --border-color: #d5e2da !important;
+        --border-color: #b8cfc2 !important;
         color-scheme: light;
     }
 
     *,
     *::before,
     *::after {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
         animation: none !important;
         transition: none !important;
+    }
+
+    /* 仅对需要底色与精确配色的打印元素强制保留颜色 */
+    header::after,
+    header h1::before,
+    header h1::after,
+    .card,
+    .card .card-date-bar,
+    .card .date-no {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
 
     body {
@@ -543,7 +567,7 @@ body {
         right: 0;
         bottom: 0;
         height: 1.5px;
-        background: linear-gradient(90deg, #276749 0%, #48bb78 42%, #dce7e0 100%);
+        background: linear-gradient(90deg, #276749 0%, #48bb78 48%, #b8cfc2 100%);
     }
 
     header h1 {
@@ -566,7 +590,8 @@ body {
         background-color: var(--date-color);
     }
 
-    header h1::after {
+    header h1[data-grade-label]::after {
+        content: attr(data-grade-label);
         display: inline-block;
         margin-left: 2.8mm;
         padding: 0.4mm 2.3mm;
@@ -576,15 +601,9 @@ body {
         letter-spacing: 0.04em;
         color: var(--date-color);
         background-color: #edf7f1;
-        border: 1px solid #b5dcc6;
+        border: 1px solid #9ccab0;
         border-radius: 999px;
     }
-
-    html[data-grade="3A"] header h1::after { content: "三年级上"; }
-    html[data-grade="3B"] header h1::after { content: "三年级下"; }
-    html[data-grade="4A"] header h1::after { content: "四年级上"; }
-    html[data-grade="4B"] header h1::after { content: "四年级下"; }
-    html[data-grade="5A"] header h1::after { content: "五年级上"; }
 
     header p {
         margin: 0 !important;
@@ -592,6 +611,13 @@ body {
         font-size: 9.5pt !important;
         line-height: 1.4 !important;
         letter-spacing: 0.06em;
+    }
+
+    header p[data-print-filter]::after {
+        content: " · " attr(data-print-filter);
+        color: var(--date-color);
+        font-weight: 600;
+        letter-spacing: 0.02em;
     }
 
     .top-tools,
@@ -611,7 +637,7 @@ body {
     .card {
         break-inside: avoid;
         page-break-inside: avoid;
-        border: 1px solid var(--border-color) !important;
+        border: 0.75pt solid var(--border-color) !important;
         border-radius: 2.5mm !important;
         background: #ffffff !important;
         color: var(--text-color) !important;
@@ -620,7 +646,6 @@ body {
         transform: none !important;
         box-shadow: none !important;
         opacity: 1 !important;
-        position: static !important;
     }
 
     #cardView > .card:last-child {
@@ -638,6 +663,7 @@ body {
         font-size: 12pt !important;
         line-height: 1.7 !important;
         letter-spacing: 0.015em;
+        text-justify: inter-character;
         orphans: 3;
         widows: 3;
     }
@@ -649,6 +675,7 @@ body {
     .card .prose li {
         line-height: inherit;
         margin-bottom: 1.4mm;
+        text-justify: inter-character;
     }
 
     .card .prose li:last-child {
@@ -663,7 +690,7 @@ body {
     }
 
     /* 标题和日期不与后面的正文分离 */
-    .card .mb-3 {
+    .card .card-date-bar {
         margin-bottom: 2.2mm !important;
         padding: 1.1mm 2.4mm !important;
         border-radius: 1.5mm;
@@ -700,6 +727,7 @@ body {
         color: #1f3329 !important;
         font-size: 11.5pt !important;
         line-height: 1.45 !important;
+        margin-left: 2.4mm !important;
         padding-left: 2.2mm;
         border-left: 2.5px solid #2f855a;
         margin-bottom: 1.8mm !important;
@@ -707,7 +735,7 @@ body {
         page-break-after: avoid;
     }
 
-    /* 打印时只用字色和加粗标注重点，黑白打印也能辨认 */
+    /* 打印时用字色和加粗标注重点，保持版面清爽 */
     .card .highlight-red,
     .card .highlight-blue {
         background: transparent !important;
@@ -719,17 +747,16 @@ body {
     }
 
     .card .highlight-blue {
-        color: #2b6cb0 !important;
+        color: #0b57d0 !important;
     }
 
-    /* 搜索命中用下划线，不盖住原本的红色重点，也不产生深底黑字 */
+    /* 打印时移除搜索命中背景与下划线，不干扰原有红蓝重点 */
     .card .search-highlight {
         background: transparent !important;
         color: inherit !important;
-        text-decoration: underline !important;
-        text-decoration-color: var(--date-color) !important;
-        text-underline-offset: 0.15em;
+        text-decoration: none !important;
         padding: 0;
+        border-radius: 0;
     }
 
     .card *,

@@ -175,7 +175,7 @@ test('打印按旧到新排序，结束后保留搜索和高亮', async ({ page 
     await expect(page.locator('.search-container')).toBeHidden();
     await expect(page.locator('.copy-btn').first()).toBeHidden();
     await expect(page.locator('.search-highlight').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-    await expect(page.locator('.search-highlight').first()).toHaveCSS('text-decoration-line', 'underline');
+    await expect(page.locator('.search-highlight').first()).toHaveCSS('text-decoration-line', 'none');
     const unreadableHighlights = await page.locator('.search-highlight').evaluateAll(nodes => nodes
         .filter(node => getComputedStyle(node).color !== getComputedStyle(node.parentElement).color)
         .map(node => node.textContent));
